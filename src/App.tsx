@@ -6,11 +6,10 @@ import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { NowPage } from '@/pages/NowPage';
 import { ProjectDetailPage } from '@/pages/ProjectDetailPage';
-import { ProjectsIndexPage } from '@/pages/ProjectsIndexPage';
+import { ArchivePage } from '@/pages/ArchivePage';
 import { WorkDetailPage } from '@/pages/WorkDetailPage';
 import { WorkIndexPage } from '@/pages/WorkIndexPage';
 import { WritingDetailPage } from '@/pages/WritingDetailPage';
-import { WritingIndexPage } from '@/pages/WritingIndexPage';
 
 export default function App() {
   return (
@@ -19,9 +18,9 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="work" element={<WorkIndexPage />} />
         <Route path="work/:slug" element={<WorkDetailPage />} />
-        <Route path="projects" element={<ProjectsIndexPage />} />
+        <Route path="projects" element={<ArchivePage key="projects" section="projects" />} />
         <Route path="projects/:slug" element={<ProjectDetailPage />} />
-        <Route path="writing" element={<WritingIndexPage />} />
+        <Route path="writing" element={<ArchivePage key="writing" section="writing" />} />
         <Route path="writing/:slug" element={<WritingDetailPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="now" element={<NowPage />} />

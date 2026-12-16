@@ -10,11 +10,11 @@ import { Nav } from '@/components/Nav/Nav';
 import styles from './SiteLayout.module.css';
 
 function ScrollToTop() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname, search]);
+  }, [pathname]);
 
   return null;
 }

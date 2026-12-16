@@ -25,13 +25,7 @@ const liveProjects = projectEntries
   .sort((a, b) => pinnedRank(a.frontmatter.slug) - pinnedRank(b.frontmatter.slug));
 
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return (
-    event.button === 0 &&
-    !event.altKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey
-  );
+  return event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 }
 
 function scrollToPageTop() {
@@ -41,6 +35,7 @@ function scrollToPageTop() {
 function ProjectsDropdown() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const openedByHover = useRef(false);
   const rootRef = useRef<HTMLLIElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,20 +89,28 @@ function ProjectsDropdown() {
     <li
       className={styles.dropdownRoot}
       ref={rootRef}
-      onMouseEnter={() => {
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'mouse') return;
         cancelScheduledClose();
-        setOpen(true);
+        if (!open) {
+          openedByHover.current = true;
+          setOpen(true);
+        }
       }}
-      onMouseLeave={scheduleClose}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') scheduleClose();
+      }}
     >
       <button
         type="button"
-        className={
-          onProjectsPage || open ? `${styles.link} ${styles.active}` : styles.link
-        }
+        className={onProjectsPage || open ? `${styles.link} ${styles.active}` : styles.link}
         aria-expanded={open}
         aria-haspopup="menu"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          // A mouse click following hover should keep the shortcuts visible.
+          setOpen(!open || openedByHover.current);
+          openedByHover.current = false;
+        }}
       >
         Projects
         <span aria-hidden="true" className={open ? `${styles.chev} ${styles.chevOpen}` : styles.chev}>
@@ -149,6 +152,29 @@ function ProjectsDropdown() {
 export function Nav() {
   const location = useLocation();
 
+  const [expanded, setExpanded] = useState(false);
+  const mobile = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    function outside(event: Event) {
+      if (!mobile.current?.contains(event.target as Node)) setExpanded(false);
+    }
+    function close() {
+      setExpanded(false);
+    }
+    const desktop = window.matchMedia('(min-width: 901px)');
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    window.addEventListener('popstate', close);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      window.removeEventListener('popstate', close);
+    };
+  }, [expanded]);
   function handleSamePageClick(event: MouseEvent<HTMLAnchorElement>, to: string) {
     if (!isPlainLeftClick(event)) return;
     if (location.pathname !== to || location.search || location.hash) return;
@@ -193,19 +219,53 @@ export function Nav() {
                 </NavLink>
               </li>
             ))}
-            <li>
-              <a
-                className={styles.resume}
-                href="/Shubham_Resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Resume (opens in new tab)"
-              >
-                Resume
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
           </ul>
+          <a
+            className={styles.resume}
+            href="/Shubham_Resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Resume (opens in new tab)"
+          >
+            Resume
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div
+            ref={mobile}
+            className={styles.mobile}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setExpanded(false);
+                trigger.current?.focus();
+              }
+            }}
+          >
+            <button
+              className={styles.menu}
+              ref={trigger}
+              aria-expanded={expanded}
+              aria-controls="mobile-links"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? 'Close' : 'Menu'}
+            </button>
+            <div id="mobile-links" className={styles.mobileLinks} hidden={!expanded}>
+              {[...navItemsBeforeProjects, { to: '/projects', label: 'Projects' }, ...navItemsAfterProjects].map(
+                ({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={(event) => {
+                      setExpanded(false);
+                      handleSamePageClick(event, to);
+                    }}
+                  >
+                    {label}
+                  </NavLink>
+                )
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </nav>

@@ -198,30 +198,90 @@
   background: var(--accent-bg);
 }
 
+.mobile {
+  display: none;
+}
+.logo {
+  white-space: nowrap;
+}
+.links {
+  margin: 0;
+  padding: 0;
+}
 @media (max-width: 900px) {
   .inner {
-    padding: 18px 24px;
+    padding: 13px 24px;
   }
-
   .links {
-    gap: 18px;
-  }
-
-  .link {
     display: none;
   }
+  .right {
+    gap: 12px;
+  }
+  .mobile {
+    display: block;
+  }
+  .resume,
+  .menu {
+    padding: 0 10px;
+    height: 44px;
+    font: 12px var(--font-mono);
+    border-radius: 5px;
+  }
+  .menu {
+    background: #fffcf64d;
+    border: 1px solid var(--line);
+    color: var(--text-primary);
+  }
+  .mobileLinks {
+    position: absolute;
+    top: 100%;
+    left: 5%;
+    right: 5%;
+    background:
+      linear-gradient(#faf7eef2, #faf7eef2),
+      url(/paper-texture.jpg) center/cover;
+    border: 1px solid var(--line);
+    padding: 12px 22px;
+    box-shadow: 0 16px 32px #40372420;
+    border-radius: 8px;
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+  }
+  .mobileLinks a {
+    display: block;
+    padding: 15px 0;
+    text-decoration: none;
+    font: 14px var(--font-mono);
+  }
+  .mobileLinks a[aria-current] {
+    color: var(--accent-strong);
+    box-shadow: inset 0 -2px;
+  }
 }
-
 @media (max-width: 520px) {
   .inner {
     padding-inline: 18px;
   }
-
-  .right {
-    gap: 12px;
+  .logo {
+    gap: 6px;
   }
-
-  .resume {
-    padding-inline: 10px;
+}
+@media (max-width: 365px) {
+  .right {
+    gap: 6px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .logoMark {
+    width: 16px;
+  }
+  .resume,
+  .menu {
+    padding: 0 6px;
+  }
+  .inner {
+    padding-inline: 12px;
   }
 }

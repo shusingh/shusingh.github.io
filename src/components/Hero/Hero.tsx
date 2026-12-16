@@ -29,14 +29,11 @@ export function Hero() {
               Shubham <span className={styles.accent}>Singh</span>
             </h1>
             <p className={styles.role}>
-              I build <strong>production agentic AI systems</strong> and the backend and
-              full-stack infrastructure they run on, end to end on AWS.
+              I build <strong>production agentic AI systems</strong> and the infrastructure they run on at Amazon.
             </p>
             <p className={styles.description}>
-              Four years at Amazon, now focused on RAG on Bedrock, evaluation harnesses, and the
-              guardrails that make LLM systems safe to ship. Shipped: an agentic platform that cut
-              escalated tickets from ~50 to ~5 a month, and a control launch platform that took
-              launches from 20+ weeks to under 2 days.
+              My work cut monthly ticket escalations from <strong>about 50 to 5</strong> and reduced
+              control launch times from <strong>20+ weeks to under 2 days</strong>.
             </p>
             <div className={styles.ctas}>
               <a
