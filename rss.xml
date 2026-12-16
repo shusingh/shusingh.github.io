@@ -7,8 +7,18 @@
     <description>SDE II at Amazon building production agentic AI systems and distributed infrastructure on AWS.</description>
     <language>en-us</language>
     <managingEditor>shubh.singh.dev@gmail.com (Shubham Singh)</managingEditor>
-    <lastBuildDate>Wed, 30 Sep 2026 23:11:07 GMT</lastBuildDate>
-    <pubDate>Thu, 24 Sep 2026 00:00:00 GMT</pubDate>
+    <lastBuildDate>Wed, 16 Dec 2026 03:30:49 GMT</lastBuildDate>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <item>
+      <title>Four queues, one GPU</title>
+      <link>https://shusingh.github.io/writing/four-queues-one-gpu</link>
+      <guid isPermaLink="true">https://shusingh.github.io/writing/four-queues-one-gpu</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <description>I built a router that could estimate which replica would return the first token fastest. It kept finding empty queues on a busy GPU.</description>
+      <category>inference</category>
+      <category>distributed systems</category>
+      <category>performance</category>
+    </item>
     <item>
       <title>Delete more features</title>
       <link>https://shusingh.github.io/writing/delete-more-features</link>
