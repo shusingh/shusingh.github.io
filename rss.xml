@@ -7,7 +7,7 @@
     <description>SDE II at Amazon building production agentic AI systems and distributed infrastructure on AWS.</description>
     <language>en-us</language>
     <managingEditor>shubh.singh.dev@gmail.com (Shubham Singh)</managingEditor>
-    <lastBuildDate>Wed, 16 Dec 2026 03:30:49 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 03:31:40 GMT</lastBuildDate>
     <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
     <item>
       <title>Four queues, one GPU</title>
@@ -16,7 +16,7 @@
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
       <description>I built a router that could estimate which replica would return the first token fastest. It kept finding empty queues on a busy GPU.</description>
       <category>inference</category>
-      <category>distributed systems</category>
+      <category>distributed-systems</category>
       <category>performance</category>
     </item>
     <item>
