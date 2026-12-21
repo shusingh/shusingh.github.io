@@ -1,0 +1,72 @@
+.page {
+  align-items: start;
+  padding: clamp(80px, 14vw, 180px) 0 var(--s-8);
+}
+
+.code {
+  padding-top: 0.95rem;
+  font-size: var(--fs-small);
+  color: var(--shu-text);
+}
+
+.title {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+}
+
+.body {
+  margin-top: var(--s-5);
+  max-width: 52ch;
+  font-size: var(--fs-lead);
+  color: var(--paper-2);
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  color: var(--paper);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.home:hover {
+  background: var(--wash-strong);
+  border-color: var(--paper);
+}
+
+/* Further ways on, such as the list of topics when a topic address is wrong. */
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+.more a {
+  display: inline-block;
+  padding: 3px 0;
+}
+
+@media (max-width: 1020px) {
+  .code {
+    padding-top: 0;
+    margin-bottom: var(--s-3);
+  }
+}

@@ -1,0 +1,170 @@
+/* Pond stills and live miniatures beside entries, and the shoreline under the footer. */
+.pond-print {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  align-self: start;
+  pointer-events: none;
+}
+.pond-detail {
+  max-width: 720px;
+  margin-bottom: var(--s-5);
+}
+.pond-aside {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.pond-contribution {
+  width: 124px;
+  float: left;
+  margin: 0 16px 6px 0;
+}
+@container (max-width:760px) {
+  .pond-aside {
+    display: contents;
+  }
+  .pond-aside .pond-print {
+    order: -1;
+    max-width: 440px;
+  }
+}
+@media (max-width: 760px) {
+  .pond-essay,
+  .pond-contribution {
+    order: -1;
+    width: 100%;
+    float: none;
+    margin: 0 0 12px;
+  }
+}
+.panorama {
+  position: relative;
+  width: 100%;
+  height: clamp(170px, 23.33vw, 490px);
+}
+.shore {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 53% bottom;
+  mask-image: linear-gradient(transparent, #000 22%);
+  pointer-events: none;
+}
+.entry-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 33%);
+  gap: clamp(18px, 3vw, 48px);
+  align-items: center;
+}
+.entry-copy {
+  min-width: 0;
+}
+.entry-copy h1 {
+  font-size: clamp(2.16rem, 3.23vw, 3.28rem);
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.miniature {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 1.72;
+  isolation: isolate;
+  background: radial-gradient(ellipse closest-side, #20464470, transparent);
+}
+:is(.miniature, .panorama) canvas,
+:is(.miniature, .panorama) button {
+  display: none;
+}
+.miniature .pond-detail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+  mask-image: radial-gradient(ellipse 70% 70%, #000 54%, transparent);
+}
+.miniature[data-live] .pond-detail {
+  display: none;
+}
+:is(.miniature, .panorama)[data-live] canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:is(.miniature, .panorama)[data-live] button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-mid);
+  background: var(--ground);
+  width: 32px;
+  height: 32px;
+  color: var(--paper-2);
+  cursor: pointer;
+}
+:is(.miniature, .panorama) button:hover {
+  color: var(--paper);
+  border-color: var(--paper-2);
+}
+:is(.miniature, .panorama):not([data-paused]) path:last-child,
+:is(.miniature, .panorama)[data-paused] path:first-child {
+  display: none;
+}
+.panorama canvas {
+  mask-image: linear-gradient(transparent, #000 22%);
+}
+.panorama[data-live] button {
+  right: max(var(--gutter), (100% - var(--page-max)) / 2);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  background: #0b2022cf;
+}
+@media (max-width: 730px) {
+  .entry-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+  }
+  .miniature {
+    width: min(100%, 272px);
+    align-self: center;
+  }
+  .entry-copy h1 {
+    font-size: clamp(2rem, 7.1vw, 2.6rem);
+  }
+}
+@media print {
+  .miniature,
+  .panorama {
+    display: none;
+  }
+  .entry-intro {
+    display: block;
+  }
+}
+
+/* The breadcrumb leads into the title. The contents rail begins with the article. */
+.wide-entry > .layout-main,
+.wide-entry > .layout-rail {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1021px) {
+  .wide-entry {
+    row-gap: var(--s-4);
+    padding-top: var(--s-6);
+  }
+}
+@media (min-width: 731px) {
+  .wide-entry .entry-intro {
+    grid-template-columns: minmax(0, 1fr) 45%;
+  }
+  .wide-entry .miniature {
+    aspect-ratio: 1.76;
+  }
+}

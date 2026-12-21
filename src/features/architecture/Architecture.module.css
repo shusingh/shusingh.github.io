@@ -1,0 +1,1007 @@
+/* The architecture walkthrough: a quiet plate above the article, opened in place or in the focused view. */
+
+.section {
+  margin: 0 0 var(--s-7);
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(156, 195, 196, 0.06), transparent 60%),
+    var(--ground-raised);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--paper);
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.summary {
+  margin-top: var(--s-2);
+  max-width: 62ch;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--paper-read);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--s-4);
+}
+
+.body {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+/* Buttons: outlined pills; the primary action filled with paper. aria-disabled keeps an ended control focusable. */
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.control:hover:not([aria-disabled='true']) {
+  border-color: var(--paper-2);
+  background: var(--wash-strong);
+}
+
+.controlPrimary {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.controlPrimary:hover:not([aria-disabled='true']) {
+  border-color: var(--paper);
+  background: #fff7e6;
+}
+
+.control[aria-disabled='true'] {
+  border-color: var(--line-mid);
+  background: transparent;
+  color: var(--paper-3);
+  font-weight: 400;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .control {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Scenario choice: the site's filter chips. ---------- */
+
+.scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scenariosLabel {
+  margin-right: 4px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.scenarioSingle {
+  font-size: var(--fs-small);
+  color: var(--paper);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: transparent;
+  color: var(--paper-2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.chipTag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--shu-text);
+}
+
+.chip .chipTag {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.chip[aria-pressed='true'] .chipTag {
+  color: var(--ground);
+}
+
+/* ---------- The schematic. ---------- */
+
+/* The frame holds the border and, while the box scrolls sideways, a fade at each end that has more to see. */
+.schematicFrame {
+  position: relative;
+  margin-top: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ground-deep);
+  overflow: hidden;
+}
+
+.schematicFrame::before,
+.schematicFrame::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 24px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.schematicFrame::before {
+  left: 0;
+  background: linear-gradient(to right, var(--ground-deep), transparent);
+}
+
+.schematicFrame::after {
+  right: 0;
+  background: linear-gradient(to left, var(--ground-deep), transparent);
+}
+
+.schematicFrame[data-more-before]::before,
+.schematicFrame[data-more-after]::after {
+  opacity: 1;
+}
+
+.schematicScroll {
+  border-radius: inherit;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* The frame clips anything outside it, so a scrolling schematic draws its focus ring inside. */
+.schematicScroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.stage {
+  min-width: 0;
+}
+
+/*
+ * The canvas sets the label size, and each column is at least wide enough for the longest word in any label
+ * (--word characters at up to 0.58em each, plus the node's padding), so labels wrap only between words.
+ */
+.canvas {
+  --col-min: 140px;
+  position: relative;
+  width: 100%;
+  min-width: calc(var(--cols) * max(var(--col-min), (var(--word) * 0.58em + 18px) / var(--node-share)));
+  font-size: 0.8125rem;
+}
+
+.canvas[data-orientation='down'] {
+  --col-min: 88px;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--paper-3);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.arrowIdle {
+  fill: var(--paper-3);
+}
+
+.arrowActive {
+  fill: var(--kin);
+}
+
+.canvas[data-dimmed] .edge {
+  stroke: var(--line-strong);
+}
+
+.canvas[data-dimmed] .arrowIdle {
+  fill: var(--line-strong);
+}
+
+.canvas .edge[data-active] {
+  stroke: var(--kin);
+  stroke-width: 2.6;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--ground-raised-2);
+  color: var(--paper);
+  font: inherit;
+  line-height: 1.22;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+button.node {
+  cursor: pointer;
+}
+
+/* Shape follows kind as well as the icon: callers are pills, outside systems dashed, stores and queues soft. */
+.node[data-kind='actor'] {
+  border-radius: var(--radius-pill);
+}
+
+.node[data-kind='external'] {
+  border-style: dashed;
+}
+
+.node[data-kind='store'],
+.node[data-kind='queue'] {
+  border-radius: 16px;
+}
+
+.canvas[data-dimmed] .node:not([data-emphasis]) {
+  border-color: var(--line-mid);
+  background: var(--ground-raised);
+  color: var(--paper-2);
+}
+
+button.node:hover {
+  border-color: var(--paper);
+}
+
+.canvas .node[data-emphasis='active'],
+.canvas .node[data-emphasis='related'] {
+  border-color: var(--kin);
+  box-shadow: inset 0 0 0 1px var(--kin);
+  background: var(--ground-glow);
+  color: var(--paper);
+}
+
+.canvas .node[data-emphasis='active'] {
+  font-weight: 600;
+}
+
+.canvas .node[data-emphasis='selected'] {
+  border-color: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--paper),
+    0 0 0 3px var(--ground-deep),
+    0 0 0 4px var(--paper);
+  background: var(--ground-glow);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.nodeLabel {
+  min-width: 0;
+}
+
+.badge {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--ground-deep);
+  color: var(--mizu);
+}
+
+.node[data-emphasis] .badge {
+  border-color: var(--kin);
+  color: var(--kin);
+}
+
+.badgeIcon {
+  width: 12px;
+  height: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edge,
+  .node,
+  .control,
+  .chip {
+    transition:
+      stroke var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+}
+
+/* ---------- Legend. ---------- */
+
+.legend {
+  margin-top: var(--s-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--paper-3);
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendBadge {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--mizu);
+}
+
+.legendArrow {
+  width: 28px;
+  height: 10px;
+  fill: none;
+  stroke: var(--paper-3);
+  stroke-width: 1.4;
+}
+
+.legendArrowHead {
+  fill: var(--paper-3);
+  stroke: none;
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 20px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.legendSwatch[data-emphasis='active'] {
+  border: 2px solid var(--kin);
+  background: var(--ground-glow);
+}
+
+.legendSwatch[data-emphasis='selected'] {
+  border: 2px solid var(--paper);
+  outline: 1px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.legendBasis {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--paper-3);
+}
+
+/* "Described in the article" and "Simplified explanation": the words carry the meaning; the border style repeats it. */
+.basis {
+  display: inline-block;
+  padding: 1px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--paper-2);
+  white-space: nowrap;
+}
+
+.basis[data-basis='conceptual'] {
+  border-style: dashed;
+  border-color: var(--kin);
+  color: var(--kin);
+}
+
+/* ---------- The current step and the selected part. ---------- */
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--s-6);
+  margin-top: var(--s-5);
+}
+
+.stepPanel,
+.nodePanel {
+  min-width: 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-mid);
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.counter {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stepTitle,
+.nodeTitle {
+  margin-top: var(--s-4);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--paper);
+}
+
+.stepText,
+.nodeText {
+  margin-top: var(--s-2);
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-small);
+  line-height: 1.65;
+  color: var(--paper-read);
+}
+
+.meta {
+  margin-top: var(--s-3);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--paper-2);
+}
+
+.metaLabel {
+  color: var(--paper-3);
+}
+
+/* "Read in the article" links: at least 24 px tall, and on touch screens a 44 px hit area that keeps the look. */
+.sectionLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+@media (pointer: coarse) {
+  .sectionLink::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.kindIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--mizu);
+}
+
+.nodeTitle {
+  margin-top: var(--s-2);
+}
+
+.nodePanel > .metaLabel {
+  margin-top: var(--s-3);
+  font-size: var(--fs-meta);
+}
+
+.connections {
+  margin: 4px 0 0;
+  padding-left: 1.1em;
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--paper-2);
+}
+
+.nodePanel .control {
+  margin-top: var(--s-4);
+}
+
+.hint {
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--paper-3);
+}
+
+/* ---------- The text view: the same steps as an ordered list, in a disclosure on screen. ---------- */
+
+.textViewTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--paper);
+}
+
+.textViewScenario {
+  font-size: var(--fs-meta);
+  color: var(--paper-2);
+}
+
+.textViewTitle .chipTag {
+  vertical-align: 0.15em;
+}
+
+.stepList {
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.stepItem {
+  position: relative;
+  padding: 10px 0 10px 44px;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+}
+
+.stepItem::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepItem[aria-current='step'] {
+  border-left: 3px solid var(--shu);
+  padding-left: 41px;
+  background: var(--wash);
+}
+
+.stepItem[aria-current='step']::before {
+  left: 9px;
+  color: var(--shu-text);
+}
+
+.stepItemTitle {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.currentTag {
+  margin-left: 10px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--shu-text);
+}
+
+.stepItemText {
+  margin-top: 4px;
+  max-width: 68ch;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.stepItemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+/* ---------- The steps in order, and what the article does not cover: quiet disclosures. ---------- */
+
+.disclosure {
+  border-top: 1px solid var(--line);
+}
+
+.layout + .disclosure {
+  margin-top: var(--s-5);
+}
+
+.disclosure[open] {
+  padding-bottom: var(--s-3);
+}
+
+.disclosureSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+}
+
+.disclosureSummary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosureSummary::after {
+  content: '+';
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--paper-3);
+}
+
+.disclosure[open] > .disclosureSummary::after {
+  content: '\2212';
+}
+
+.omissionsList {
+  margin: 0 0 var(--s-3);
+  padding-left: 1.1em;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.omissionsList li + li {
+  margin-top: 4px;
+}
+
+/* ---------- The focused view. ---------- */
+
+.dialog {
+  width: min(1320px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--line-mid);
+  border-radius: 16px;
+  background: var(--ground);
+  color: var(--paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(5, 14, 15, 0.8);
+}
+
+.dialogInner {
+  --pad: clamp(16px, 3vw, 36px);
+  padding: 0 var(--pad) var(--pad);
+}
+
+.dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: clamp(16px, 2.4vw, 28px) 0 var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+
+.dialogTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+}
+
+.dialogSummary {
+  margin: var(--s-3) 0 var(--s-5);
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .close {
+    min-height: 44px;
+  }
+}
+
+.close:hover {
+  border-color: var(--paper-2);
+  background: var(--wash-strong);
+}
+
+.close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.walkthrough[data-variant='focused'] .canvas {
+  font-size: 0.9375rem;
+}
+
+/* Drawn across, the focused schematic is capped in height so the step stays in view beside or below it. */
+.walkthrough[data-variant='focused'] .canvas[data-orientation='across'] {
+  max-width: calc(56vh * var(--ratio));
+  margin-inline: auto;
+}
+
+/* Wide screens: the schematic and legend on the left, the stepper, the step and the selected part beside them. */
+@media (min-width: 1200px) {
+  .walkthrough[data-variant='focused'] .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .walkthrough[data-variant='focused'] .panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+  }
+}
+
+.walkthrough[data-variant='focused'] .badge {
+  width: 24px;
+  height: 24px;
+  top: -12px;
+}
+
+.walkthrough[data-variant='focused'] .badgeIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The static version for paper, hidden on screen. */
+.print {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 18px 16px;
+  }
+  .canvas {
+    --col-min: 128px;
+  }
+  .canvas,
+  .walkthrough[data-variant='focused'] .canvas {
+    font-size: 0.75rem;
+  }
+  .node {
+    padding: 5px 6px;
+  }
+  .canvas[data-orientation='down'] .node {
+    padding: 3px 6px;
+  }
+  .stepItem {
+    padding-left: 36px;
+  }
+  .stepItem[aria-current='step'] {
+    padding-left: 33px;
+  }
+  .stepItem::before {
+    left: 8px;
+  }
+  .stepItem[aria-current='step']::before {
+    left: 5px;
+  }
+  .dialog {
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  /* Phones: the schematic runs edge to edge of the dialog, so a top-to-bottom drawing has the full width. */
+  .walkthrough[data-variant='focused'] .schematicFrame {
+    margin-inline: calc(-1 * var(--pad));
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .edge,
+  .canvas[data-dimmed] .edge {
+    stroke: CanvasText;
+  }
+  .arrowIdle,
+  .canvas[data-dimmed] .arrowIdle,
+  .legendArrowHead {
+    fill: CanvasText;
+  }
+  .canvas .edge[data-active] {
+    stroke: Highlight;
+  }
+  .arrowActive {
+    fill: Highlight;
+  }
+  .canvas .node[data-emphasis] {
+    border: 3px solid Highlight;
+  }
+  .canvas .node[data-emphasis='selected'] {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+  .stepItem[aria-current='step'] {
+    border-left-color: Highlight;
+  }
+  .chip[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .chip[aria-pressed='true'] .chipTag {
+    color: HighlightText;
+  }
+  .control[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+@media print {
+  .section {
+    padding: 0;
+    border: 0;
+    background: none;
+    break-inside: auto;
+  }
+  .actions,
+  .body,
+  .dialog {
+    display: none !important;
+  }
+  .print {
+    display: block;
+  }
+  .print .schematicFrame {
+    overflow: visible;
+    background: none;
+    break-inside: avoid;
+  }
+  .print .schematicFrame::before,
+  .print .schematicFrame::after {
+    display: none;
+  }
+  .print .schematicScroll {
+    overflow: visible;
+  }
+  /* On paper the schematic fits the column, so its type scales with the drawing (container width units). */
+  .print .canvas {
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .print .node {
+    padding: 1px 2px;
+    background: #fff;
+    color: #111;
+    font-size: clamp(5.5pt, calc(100cqw / var(--cols) / 13), 9pt);
+    line-height: 1.15;
+  }
+  .print .badge {
+    top: -6px;
+    left: 4px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+  }
+  .print .badgeIcon {
+    width: 8px;
+    height: 8px;
+  }
+  .printScenario {
+    margin-top: var(--s-5);
+    break-inside: avoid-page;
+  }
+  .print .stepItem {
+    break-inside: avoid;
+  }
+}

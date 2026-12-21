@@ -1,0 +1,163 @@
+.list {
+  display: grid;
+}
+
+.row {
+  --wash-x: min(var(--s-5), var(--gutter) / 2);
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 110px;
+  gap: var(--s-6);
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--line);
+}
+
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 12px;
+  background: var(--wash);
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+  pointer-events: none;
+}
+
+.row:hover::before,
+.row:focus-within::before {
+  opacity: 1;
+}
+
+.date,
+.time {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  padding-top: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time {
+  text-align: right;
+}
+
+.main {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.title {
+  font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  line-height: 1.3;
+  max-width: 44ch;
+}
+
+.link {
+  color: var(--paper);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 12px;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.row:hover .link {
+  color: var(--shu-text);
+}
+
+.excerpt {
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--paper-2);
+  max-width: 68ch;
+}
+
+.note {
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--paper-3);
+  max-width: 68ch;
+}
+
+.note mark {
+  background: rgba(217, 168, 78, 0.22);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.tags {
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--paper-3);
+}
+
+/* Grouped by month, the date column only needs the day. */
+.compact {
+  grid-template-columns: 64px minmax(0, 1fr) 96px;
+}
+
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .date,
+  .time {
+    padding-top: 0;
+  }
+  .time {
+    display: none;
+  }
+}
+
+/* Each essay row carries its pond still on the right; the date moves under the number column. */
+@media (min-width: 761px) {
+  .row {
+    grid-template-columns: 124px minmax(0, 1fr) clamp(140px, 15vw, 208px);
+    gap: 4px var(--s-5);
+    grid-template-rows: auto 1fr;
+  }
+  .compact {
+    grid-template-columns: 78px minmax(0, 1fr) clamp(140px, 15vw, 208px);
+  }
+  .main {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  :global(.pond-essay) {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .time {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+    padding-top: 0;
+  }
+  .date {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 760px) {
+  .time {
+    display: block;
+    text-align: left;
+  }
+}

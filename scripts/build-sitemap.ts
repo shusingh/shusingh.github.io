@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { topics } from '../src/data/discovery';
 import { SITE_ORIGIN } from '../src/lib/site';
 import {
   distDir,
@@ -42,6 +43,9 @@ export function buildSitemap(): void {
     { loc: `${SITE_ORIGIN}/writing`, lastmod: today, changefreq: 'weekly', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/about`, lastmod: today, changefreq: 'yearly', priority: 0.5 },
     { loc: `${SITE_ORIGIN}/now`, lastmod: today, changefreq: 'monthly', priority: 0.6 },
+    { loc: `${SITE_ORIGIN}/resume`, lastmod: today, changefreq: 'monthly', priority: 0.5 },
+    { loc: `${SITE_ORIGIN}/topics`, lastmod: today, changefreq: 'monthly', priority: 0.5 },
+    ...topics.map((topic): SitemapEntry => ({ loc: `${SITE_ORIGIN}/topics/${topic.slug}`, lastmod: today, changefreq: 'monthly', priority: 0.4 })),
   ];
 
   const workPages: SitemapEntry[] = work.map((fm) => ({

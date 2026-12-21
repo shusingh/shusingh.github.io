@@ -1,0 +1,37 @@
+export const WORK_STRINGS = {
+  eyebrow: 'Work',
+  title: 'Case studies',
+  pageTitle: 'Work',
+  metaDescription: 'Selected production case studies in agentic AI, distributed orchestration, and platform design at Amazon.',
+  lede: 'Selected production work across agentic AI, distributed orchestration, and platform design. Each case study walks through the problem, the approach, and the metrics it moved.',
+  search: 'Search case studies',
+  placeholder: 'Search case studies',
+  exploreTopic: (topic: string) => `${topic}: case studies, projects and essays`,
+  domainLabel: 'Domain',
+  techLabel: 'Technology',
+  techAny: 'Any technology',
+  sortLabel: 'Order',
+  sorts: [
+    { value: 'newest', label: 'Newest' },
+    { value: 'oldest', label: 'Oldest' },
+    { value: 'relevance', label: 'Relevance' },
+  ],
+  /** Follows the count in the rail. */
+  order: { newest: 'newest first', oldest: 'oldest first', relevance: 'best match first' },
+  showing: (n: number, total: number) => (n === total ? `${total} case studies` : `${n} of ${total} case studies`),
+  /** The rail above the list: the count, then the order ("2 of 4 case studies, newest first"). */
+  rail: (count: string, order: string) => `${count}, ${order}`,
+  none: (q: string, domain: string, tech: string) =>
+    `No case study matches${q ? ` “${q}”` : ''}${domain ? ` in ${domain}` : ''}${tech ? ` using ${tech}` : ''}.`,
+  noneHint: 'Try fewer words, another technology, or clear the filters.',
+  clear: 'Clear filters',
+  inBody: 'In the case study: ',
+  back: 'All case studies',
+  outcome: 'Outcome',
+  stack: 'Stack',
+  date: 'Published',
+  contents: 'Contents',
+  nav: 'More case studies',
+  newer: 'Newer',
+  older: 'Older',
+} as const;

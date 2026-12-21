@@ -1,0 +1,47 @@
+.intro {
+  padding: clamp(48px, 8vw, 104px) 0 clamp(36px, 5vw, 64px);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  align-self: start;
+  padding-top: 0.95rem;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.title {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  max-width: 20ch;
+}
+
+.lede {
+  margin-top: var(--s-5);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--paper-2);
+  max-width: 54ch;
+}
+
+@media (max-width: 1020px) {
+  .eyebrow {
+    padding-top: 0;
+    margin-bottom: var(--s-4);
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-5);
+  font-size: var(--fs-small);
+}
+
+.links > a {
+  display: inline-block;
+  padding: 3px 0;
+}

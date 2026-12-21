@@ -14,23 +14,23 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const iconDir = path.resolve(__dirname, '..', '..', 'node_modules', 'lucide-static', 'icons');
 
-const INK = '#1a1a1f';
-const PAPER = '#f7f3eb';
-const CARD = '#fbf8f2';
-const MUTED = '#67635b';
-const BODY = '#3a3833';
+const INK = '#ece4d2';
+const PAPER = '#11292b';
+const CARD = '#163335';
+const MUTED = '#93a69e';
+const BODY = '#b8c4ba';
 
 /** A component's role, which sets its color. */
 export type Tone = 'service' | 'state' | 'compute' | 'queue' | 'external' | 'error' | 'change';
 
 const TONES: Record<Tone, { color: string; legend: string }> = {
-  service: { color: '#16407a', legend: 'Service or component' },
-  state: { color: '#2e6e52', legend: 'Datastore or state' },
-  compute: { color: '#c0432e', legend: 'Model or compute' },
-  queue: { color: '#8a5a12', legend: 'Queue or stream' },
+  service: { color: '#9cc3c4', legend: 'Service or component' },
+  state: { color: '#8fc0a0', legend: 'Datastore or state' },
+  compute: { color: '#f2805c', legend: 'Model or compute' },
+  queue: { color: '#d9a84e', legend: 'Queue or stream' },
   external: { color: MUTED, legend: 'External system' },
-  error: { color: '#9a3324', legend: 'Failure outcome' },
-  change: { color: '#c0432e', legend: 'Changed by this PR' },
+  error: { color: '#ff8f7a', legend: 'Failure outcome' },
+  change: { color: '#f2805c', legend: 'Changed by this PR' },
 };
 
 export type EdgeStyle = 'request' | 'event' | 'control';
@@ -41,7 +41,7 @@ const EDGE_LEGEND: Record<EdgeStyle, string> = {
   control: 'Control or config',
 };
 
-const EDGE_COLOR: Record<EdgeStyle, string> = { request: INK, event: '#16407a', control: MUTED };
+const EDGE_COLOR: Record<EdgeStyle, string> = { request: INK, event: '#9cc3c4', control: MUTED };
 
 export interface Box {
   x: number;
@@ -107,10 +107,10 @@ export interface DiagramSpec {
 }
 
 // Approximate advance widths, used to catch text that would overflow its box.
-// JetBrains Mono is exactly 0.6em; Hanken Grotesk semibold averages under 0.5em,
-// so 0.5em is a safe upper bound for labels.
-const labelWidth = (text: string, size = 16) => text.length * size * 0.5;
-const monoWidth = (text: string, size: number) => text.length * size * 0.6;
+// M PLUS 1 Code is exactly 0.5em; M PLUS 2 semibold averages about 0.55em,
+// so 0.56em is a safe upper bound for labels.
+const labelWidth = (text: string, size = 16) => text.length * size * 0.56;
+const monoWidth = (text: string, size: number) => text.length * size * 0.5;
 
 const esc = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/×/g, '&#215;');
@@ -223,7 +223,7 @@ export class Diagram {
       ? `stroke="${color}" stroke-width="1.6"`
       : external
         ? `stroke="${MUTED}" stroke-width="1.2" stroke-dasharray="5 4"`
-        : `stroke="${INK}" stroke-opacity="0.22" stroke-width="1"`;
+        : `stroke="${INK}" stroke-opacity="0.28" stroke-width="1"`;
     const cx = x + w / 2 + (external ? 0 : 2);
     const top = y + (h - 84) / 2;
     this.nodes.push(
@@ -251,7 +251,7 @@ export class Diagram {
     const top = y + 2 * ry + 3;
     this.nodes.push(
       `<path d="M${x},${y + ry} a${w / 2},${ry} 0 0 1 ${w},0 v${h - 2 * ry} a${w / 2},${ry} 0 0 1 -${w},0 z" ` +
-        `fill="#eef2ea" stroke="${color}" stroke-width="1.2" filter="url(#lift)"/>` +
+        `fill="#183832" stroke="${color}" stroke-width="1.2" filter="url(#lift)"/>` +
         `<path d="M${x},${y + ry} a${w / 2},${ry} 0 0 0 ${w},0" fill="none" stroke="${color}" stroke-width="1.2"/>` +
         this.tile(spec.icon, cx, top, color) +
         this.text(spec, cx, top + 54)
@@ -306,13 +306,15 @@ export class Diagram {
     const footerTop = height + 16;
     const H = rows ? footerTop + 54 + rows * 24 + 10 : height + 20;
 
+    // Each static Fontsource weight file names its own family ("M PLUS 2 SemiBold"), and
+    // resvg matches font-family against those names, so weighted text names its weight's family.
     const defs = `
 <defs>
   <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
     <circle cx="1" cy="1" r="0.9" fill="${INK}" fill-opacity="0.07"/>
   </pattern>
   <filter id="lift" x="-10%" y="-10%" width="120%" height="140%">
-    <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="${INK}" flood-opacity="0.10"/>
+    <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#000" flood-opacity="0.30"/>
   </filter>
   ${(Object.keys(EDGE_COLOR) as EdgeStyle[])
     .map(
@@ -322,17 +324,17 @@ export class Diagram {
     )
     .join('\n  ')}
   <style>
-    .label { font-family: 'Hanken Grotesk'; font-size: 16px; font-weight: 600; fill: ${INK}; text-anchor: middle; }
-    .detail { font-family: 'JetBrains Mono'; font-size: 12.5px; fill: ${MUTED}; text-anchor: middle; }
-    .zone { font-family: 'JetBrains Mono'; font-size: 11.5px; font-weight: 500; letter-spacing: 1.2px; }
-    .pill { font-family: 'JetBrains Mono'; font-size: 11.5px; text-anchor: middle; }
-    .badge { font-family: 'JetBrains Mono'; font-size: 11.5px; font-weight: 500; fill: ${PAPER}; text-anchor: middle; }
-    .tag { font-family: 'JetBrains Mono'; font-size: 10px; font-weight: 500; letter-spacing: 0.8px; fill: ${PAPER}; text-anchor: middle; }
-    .heading { font-family: 'JetBrains Mono'; font-size: 12px; font-weight: 500; letter-spacing: 1.4px; fill: ${MUTED}; }
-    .note { font-family: 'Hanken Grotesk'; font-size: 13.5px; font-style: italic; fill: ${MUTED}; }
-    .step { font-family: 'Hanken Grotesk'; font-size: 14.5px; fill: ${BODY}; }
+    .label { font-family: 'M PLUS 2 SemiBold'; font-size: 16px; font-weight: 600; fill: ${INK}; text-anchor: middle; }
+    .detail { font-family: 'M PLUS 1 Code'; font-size: 12.5px; fill: ${MUTED}; text-anchor: middle; }
+    .zone { font-family: 'M PLUS 1 Code Medium'; font-size: 11.5px; font-weight: 500; letter-spacing: 1.2px; }
+    .pill { font-family: 'M PLUS 1 Code'; font-size: 11.5px; text-anchor: middle; }
+    .badge { font-family: 'M PLUS 1 Code Medium'; font-size: 11.5px; font-weight: 500; fill: ${PAPER}; text-anchor: middle; }
+    .tag { font-family: 'M PLUS 1 Code Medium'; font-size: 10px; font-weight: 500; letter-spacing: 0.8px; fill: ${PAPER}; text-anchor: middle; }
+    .heading { font-family: 'M PLUS 1 Code Medium'; font-size: 12px; font-weight: 500; letter-spacing: 1.4px; fill: ${MUTED}; }
+    .note { font-family: 'M PLUS 2'; font-size: 13.5px; font-style: italic; fill: ${MUTED}; }
+    .step { font-family: 'M PLUS 2'; font-size: 14.5px; fill: ${BODY}; }
     .request { fill: none; stroke: ${INK}; stroke-width: 1.6; }
-    .event { fill: none; stroke: #16407a; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .event { fill: none; stroke: #9cc3c4; stroke-width: 1.5; stroke-dasharray: 6 4; }
     .control { fill: none; stroke: ${MUTED}; stroke-width: 1.3; stroke-dasharray: 2 4; stroke-linecap: round; }
   </style>
 </defs>`;
@@ -352,7 +354,7 @@ export class Diagram {
         footer.push(`<text x="40" y="${footerTop + 30}" class="heading">REQUEST PATH</text>`);
         steps.forEach((text, i) => {
           const y = footerTop + 54 + 24 * i;
-          if (68 + text.length * 7.4 > legendX - 20) {
+          if (68 + text.length * 8 > legendX - 20) {
             throw new Error(`${this.spec.name}: step ${i + 1} is too long for the footer`);
           }
           footer.push(
@@ -397,7 +399,7 @@ ${footer.join('\n')}
           : tone === 'change'
             ? `<rect x="${x}" y="${y - 7}" width="30" height="14" rx="7" fill="${color}"/>` +
               label(x, y, TONES[tone].legend)
-            : `<rect x="${x}" y="${y - 9}" width="30" height="18" rx="3" fill="${CARD}" stroke="${INK}" stroke-opacity="0.22"/>` +
+            : `<rect x="${x}" y="${y - 9}" width="30" height="18" rx="3" fill="${CARD}" stroke="${INK}" stroke-opacity="0.28"/>` +
               `<rect x="${x}" y="${y - 9}" width="3" height="18" rx="1.5" fill="${color}"/>` +
               label(x, y, TONES[tone].legend)
       );
@@ -406,7 +408,7 @@ ${footer.join('\n')}
       const color = TONES.state.color;
       items.push(
         (x, y) =>
-          `<path d="M${x},${y - 6} a15,3.5 0 0 1 30,0 v11 a15,3.5 0 0 1 -30,0 z" fill="#eef2ea" stroke="${color}"/>` +
+          `<path d="M${x},${y - 6} a15,3.5 0 0 1 30,0 v11 a15,3.5 0 0 1 -30,0 z" fill="#183832" stroke="${color}"/>` +
           `<path d="M${x},${y - 6} a15,3.5 0 0 0 30,0" fill="none" stroke="${color}"/>` +
           label(x, y, TONES.state.legend)
       );

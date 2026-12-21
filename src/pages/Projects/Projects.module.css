@@ -1,0 +1,80 @@
+.tools {
+  margin-bottom: var(--s-8);
+}
+
+.toolsMain {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  min-height: 32px;
+}
+
+.clear {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: none;
+  color: var(--paper-2);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.none {
+  padding: var(--s-5) 0;
+  color: var(--paper-2);
+}
+
+.group + .group {
+  margin-top: var(--s-9);
+}
+
+/* The group's name stays in view in the rail while its rows scroll past. */
+.groupHead {
+  align-self: start;
+  position: sticky;
+  top: var(--sticky-top);
+  display: grid;
+  gap: 6px;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-mid);
+}
+
+.groupTitle {
+  font-size: var(--fs-rail);
+  line-height: 1.15;
+}
+
+.groupMeta {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.rows {
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 1020px) {
+  .groupHead {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-top: 0;
+    padding-bottom: var(--s-3);
+    border-top: 0;
+  }
+}

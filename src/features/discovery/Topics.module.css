@@ -1,0 +1,176 @@
+/* The topic directory and the collections share the index pages' rail headings and rules. */
+
+.rail {
+  align-self: start;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-mid);
+}
+
+.railText {
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.directory {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* One topic: the whole row is the link's target, as on the other index pages. */
+.topic {
+  --wash-x: min(var(--s-5), var(--gutter) / 2);
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--line);
+}
+
+.topic::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 12px;
+  background: var(--wash);
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+  pointer-events: none;
+}
+
+.topic:hover::before,
+.topic:focus-within::before {
+  opacity: 1;
+}
+
+.topicTitle {
+  font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+  line-height: 1.25;
+}
+
+.topicLink {
+  color: var(--paper);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.topicLink::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 12px;
+}
+
+.topicLink:focus-visible {
+  outline: none;
+}
+
+.topicLink:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.topic:hover .topicLink {
+  color: var(--shu-text);
+}
+
+.scope {
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  color: var(--paper-2);
+  max-width: 62ch;
+}
+
+.counts {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.tools {
+  margin-bottom: var(--s-8);
+}
+
+.toolsMain {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.none {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-5) 0;
+  color: var(--paper-2);
+}
+
+.group + .group {
+  margin-top: var(--s-9);
+}
+
+/* The group's name stays in view in the rail while its rows scroll past. */
+.groupHead {
+  align-self: start;
+  position: sticky;
+  top: var(--sticky-top);
+  display: grid;
+  gap: 6px;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-mid);
+}
+
+.groupTitle {
+  font-size: var(--fs-rail);
+  line-height: 1.15;
+}
+
+.groupMeta {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.rows {
+  border-bottom: 1px solid var(--line);
+}
+
+.contributions {
+  margin-top: var(--s-7);
+}
+
+.subTitle {
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+}
+
+@media (forced-colors: active) {
+  .topicLink:focus-visible::after {
+    outline-color: Highlight;
+  }
+}
+
+@media (max-width: 1020px) {
+  .rail {
+    padding: 0 0 var(--s-3);
+    border-top: 0;
+  }
+  .groupHead {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-top: 0;
+    padding-bottom: var(--s-3);
+    border-top: 0;
+  }
+}

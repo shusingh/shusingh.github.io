@@ -1,0 +1,90 @@
+/*
+ * Design tokens. Colour, type and spacing for the whole site live here.
+ * The palette is a night pond: deep teal water as the ground, rice-paper text,
+ * and three accents taken from the hero's forms: vermilion (koi), mist (heron), gold (ginkgo).
+ */
+:root {
+  /* Ground: the water, from its surface to its depth. */
+  --ground: #0c2224;
+  --ground-deep: #091a1c;
+  --ground-raised: #11292b;
+  --ground-raised-2: #163335;
+  --ground-glow: #133836;
+
+  /* Text. Contrast on --ground: paper 13:1, paper-2 9:1, paper-3 6.4:1. */
+  --paper: #ece4d2;
+  --paper-2: #b8c4ba;
+  --paper-3: #93a69e;
+  --paper-read: #d9d6c7;
+
+  /* Accents. --shu-text is the vermilion used for words (6.3:1); --shu for marks and rules. */
+  --shu: #e8643c;
+  --shu-text: #f2805c;
+  --shu-soft: #f0886a;
+  --kin: #d9a84e;
+  --mizu: #9cc3c4;
+
+  /* Lines and fills. --line-strong meets 3:1 for control outlines. */
+  --line: rgba(236, 228, 210, 0.11);
+  --line-mid: rgba(236, 228, 210, 0.2);
+  --line-strong: rgba(236, 228, 210, 0.46);
+  --wash: rgba(236, 228, 210, 0.045);
+  --wash-strong: rgba(236, 228, 210, 0.08);
+
+  --focus: var(--shu-soft);
+
+  /* Type. Zen Old Mincho for display, M PLUS 2 for reading and interface, M PLUS 1 Code for code. */
+  --font-display: 'Zen Old Mincho', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-text: 'M PLUS 2 Variable', 'M PLUS 2', 'Hiragino Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'M PLUS 1 Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fs-hero: clamp(2.7rem, 1.85rem + 2.55vw, 4.35rem);
+  --fs-h1: clamp(2.25rem, 1.7rem + 1.8vw, 3.4rem);
+  --fs-h2: clamp(1.55rem, 1.3rem + 0.85vw, 2.1rem);
+  --fs-h3: clamp(1.2rem, 1.1rem + 0.35vw, 1.4rem);
+  /* A heading in the rail that names the entries beside it: larger than any entry's title. */
+  --fs-rail: clamp(1.45rem, 1.25rem + 0.7vw, 1.85rem);
+  --fs-lead: clamp(1.15rem, 1.06rem + 0.32vw, 1.36rem);
+  --fs-body: 1.0625rem;
+  --fs-read: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+  --fs-small: 0.9375rem;
+  --fs-meta: 0.875rem;
+
+  --lh-tight: 1.12;
+  --lh-snug: 1.35;
+  --lh-body: 1.65;
+
+  /* Spacing on a 4px rhythm. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 136px;
+
+  /* Layout. */
+  --page-max: 1240px;
+  --gutter: clamp(20px, 4.6vw, 56px);
+  --grid-gap: clamp(24px, 2.4vw, 32px);
+  --measure: 66ch;
+  --header-h: 68px;
+  /* Where a jump lands and where sticky rails stop: just under the header. */
+  --sticky-top: calc(var(--header-h) + 16px);
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-mid: 280ms;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --header-h: 60px;
+  }
+}

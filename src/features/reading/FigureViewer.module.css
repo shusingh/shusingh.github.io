@@ -1,0 +1,214 @@
+/*
+ * The figure viewer fills the window. The dialog keeps no transform of its own (the pointer grains are
+ * positioned inside it); the figure is scaled and moved on its own canvas.
+ */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--ground-deep);
+  color: var(--paper-2);
+  overscroll-behavior: contain;
+}
+
+.viewer:not([open]) {
+  display: none;
+}
+
+.viewer::backdrop {
+  background: rgba(7, 21, 23, 0.6);
+}
+
+:global(html[data-figure-open]) {
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+  padding: var(--s-3) var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  font-family: var(--font-text);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--paper-3);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.control,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: transparent;
+  font-size: var(--fs-small);
+  color: var(--paper);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.control:hover:not([aria-disabled='true']),
+.close:hover {
+  background: var(--wash-strong);
+  border-color: var(--line-strong);
+}
+
+.control[aria-disabled='true'] {
+  color: var(--paper-3);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.control span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.close {
+  border-color: var(--line-strong);
+}
+
+.percent {
+  min-width: 4.5ch;
+  text-align: center;
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-3);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage[data-pannable] {
+  cursor: grab;
+}
+
+.stage[data-pannable]:active {
+  cursor: grabbing;
+}
+
+.stage:focus-visible {
+  outline-offset: -4px;
+}
+
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* No will-change: a promoted layer would keep its first raster scale and blur the figure when zoomed. */
+  transform-origin: 50% 50%;
+}
+
+.image {
+  display: block;
+  max-width: none;
+  border-radius: 8px;
+  background: var(--ground-raised);
+}
+
+/* A diagram drawn again at the width it had in the article, in the article's reading type. */
+.node {
+  font-size: var(--fs-read);
+  line-height: 1.72;
+  color: var(--paper-read);
+}
+
+.notes {
+  display: grid;
+  gap: 6px;
+  max-height: 32vh;
+  overflow-y: auto;
+  padding: var(--s-3) var(--gutter) var(--s-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+}
+
+.caption {
+  color: var(--paper);
+  max-width: 80ch;
+}
+
+.alt {
+  color: var(--paper-2);
+  max-width: 80ch;
+}
+
+.altLabel {
+  color: var(--paper-3);
+}
+
+.hint {
+  color: var(--paper-3);
+}
+
+/* Narrow windows: the title and Close share the first line, the zoom controls take the second. */
+@media (max-width: 640px) {
+  .bar {
+    gap: var(--s-2) var(--s-3);
+    padding-block: var(--s-2);
+  }
+  .close {
+    order: 1;
+    margin-left: auto;
+  }
+  .controls {
+    order: 2;
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  .notes {
+    max-height: 24vh;
+  }
+}
+
+@media (pointer: coarse) {
+  .control,
+  .close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .viewer {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media print {
+  .viewer {
+    display: none;
+  }
+}

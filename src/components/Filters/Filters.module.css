@@ -1,0 +1,257 @@
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 460px);
+}
+
+.icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--paper-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 84px 0 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: rgba(9, 26, 28, 0.6);
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--fs-body);
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.input::placeholder {
+  color: var(--paper-3);
+}
+
+/* Clear appears only once there is text, so the empty field gives its room to the placeholder. */
+.input:placeholder-shown {
+  padding-right: 14px;
+}
+
+.input:hover {
+  border-color: rgba(236, 228, 210, 0.6);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: transparent;
+  background: rgba(9, 26, 28, 0.85);
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  position: absolute;
+  right: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wash-strong);
+  color: var(--paper);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: rgba(236, 228, 210, 0.16);
+}
+
+/* A group: its name in a fixed column, so every row of chips starts at the same place. */
+.group {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: start;
+}
+
+.groupLabel {
+  padding-top: 7px;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: transparent;
+  color: var(--paper-2);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.chip:hover:not([aria-disabled='true'], [aria-pressed='true']) {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.chip[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Still reachable from the keyboard, so its focus ring shows at full strength. */
+.chip[aria-disabled='true']:focus-visible {
+  opacity: 1;
+}
+
+/*
+ * On touch screens each chip takes taps 5px above and below its border, so the target is 44px tall at the same
+ * look (the inset is measured from inside the 1px border).
+ */
+@media (pointer: coarse) {
+  .chips {
+    row-gap: 10px;
+  }
+  .chip {
+    position: relative;
+  }
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -6px -1px;
+  }
+}
+
+.count {
+  font-size: 0.8125rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.selectWrap {
+  position: relative;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.select {
+  appearance: none;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0 34px 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: transparent;
+  color: var(--paper-2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.select:hover {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.select[data-active='true'] {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+/* The open list is drawn by the browser; give it the page's colours rather than a white sheet. */
+.select option {
+  background: var(--ground);
+  color: var(--paper);
+}
+
+.chevron {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--paper-3);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .chip[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  .chip[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .select {
+    appearance: auto;
+    padding-right: 13px;
+  }
+  .chevron {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .groupLabel {
+    padding-top: 0;
+  }
+  /* One row that scrolls sideways, so a long list of topics does not push the results off the first screen. */
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent 100%);
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: none;
+  }
+}

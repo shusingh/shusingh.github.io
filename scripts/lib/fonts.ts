@@ -14,22 +14,22 @@ interface FontSpec {
 
 const FONTS: FontSpec[] = [
   {
-    name: 'Fraunces',
-    weight: 300,
-    style: 'italic',
-    filePath: 'node_modules/@fontsource/fraunces/files/fraunces-latin-300-italic.woff',
-  },
-  {
-    name: 'Fraunces',
+    name: 'Zen Old Mincho',
     weight: 400,
     style: 'normal',
-    filePath: 'node_modules/@fontsource/fraunces/files/fraunces-latin-400-normal.woff',
+    filePath: 'node_modules/@fontsource/zen-old-mincho/files/zen-old-mincho-latin-400-normal.woff',
   },
   {
-    name: 'Fraunces',
+    name: 'Zen Old Mincho',
     weight: 500,
     style: 'normal',
-    filePath: 'node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff',
+    filePath: 'node_modules/@fontsource/zen-old-mincho/files/zen-old-mincho-latin-500-normal.woff',
+  },
+  {
+    name: 'Zen Old Mincho',
+    weight: 600,
+    style: 'normal',
+    filePath: 'node_modules/@fontsource/zen-old-mincho/files/zen-old-mincho-latin-600-normal.woff',
   },
 ];
 

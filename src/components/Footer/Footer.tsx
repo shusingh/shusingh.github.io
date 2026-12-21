@@ -1,88 +1,65 @@
-import { Link } from 'react-router-dom';
+import { Arrow } from '@/components/Arrow/Arrow';
+import { Mark } from '@/components/Mark/Mark';
+import { SceneControl } from '@/components/PondArt/PondArt';
+import { mailto, SITE } from '@/content/site';
+import { asset } from '@/lib/asset';
+import { SITE_ORIGIN } from '@/lib/site';
+import { scrollToId } from '@/lib/scroll';
+import { mountShore } from '@/particles/shore';
 
-import { InkMark } from '@/components/InkMark/InkMark';
-
+import { FOOTER_STRINGS as S } from './constants';
 import styles from './Footer.module.css';
 
 export function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className="container">
-        <div className={styles.grid}>
-          <div>
-            <p className={styles.statement}>
-              Always happy to talk about <span>agentic systems</span>, distributed infra, or AI startups
-              doing serious engineering work.
-            </p>
-          </div>
-          <div className={styles.column}>
-            <h2>Elsewhere</h2>
-            <ul>
+      <div className={`container layout ${styles.inner}`}>
+        <div className={`layout-rail ${styles.rail}`}>
+          <Mark className={styles.mark} />
+          <p className={styles.copyright}>{S.copyright}</p>
+        </div>
+        <div className="layout-main">
+          <p className={styles.statement}>{SITE.footerStatement}</p>
+          <div className={styles.actions}>
+            <a className={styles.cta} href={mailto}>
+              {S.cta}
+              <Arrow />
+            </a>
+            <ul className={styles.elsewhere} aria-label={S.elsewhere}>
               <li>
-                <a
-                  href="https://github.com/shusingh"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub (opens in new tab)"
-                >
-                  GitHub <span aria-hidden="true">↗</span>
+                <a href={SITE.links.github} target="_blank" rel="noreferrer">
+                  GitHub<span className="visually-hidden">{S.newTab}</span> <Arrow dir="out" />
                 </a>
               </li>
               <li>
-                <a
-                  href="https://www.linkedin.com/in/shusingh/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn (opens in new tab)"
-                >
-                  LinkedIn <span aria-hidden="true">↗</span>
+                <a href={SITE.links.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn<span className="visually-hidden">{S.newTab}</span> <Arrow dir="out" />
                 </a>
               </li>
               <li>
-                <a href="mailto:shubh.singh.dev@gmail.com">Email</a>
-              </li>
-            </ul>
-          </div>
-          <div className={styles.column}>
-            <h2>Navigate</h2>
-            <ul>
-              <li>
-                <Link to="/work">Work</Link>
+                <a href={mailto}>{SITE.email}</a>
               </li>
               <li>
-                <Link to="/projects">Projects</Link>
-              </li>
-              <li>
-                <Link to="/writing">Writing</Link>
-              </li>
-              <li>
-                <Link to="/now">Now</Link>
-              </li>
-              <li>
-                <a
-                  href="/Shubham_Resume.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Resume (opens in new tab)"
-                >
-                  Resume <span aria-hidden="true">↗</span>
+                <a href={asset('/rss.xml')} type="application/rss+xml" title={S.rssTitle(`${SITE_ORIGIN}/rss.xml`)}>
+                  {S.rss}
+                  <span className="visually-hidden">{S.rssHint}</span>
                 </a>
               </li>
             </ul>
           </div>
+          <div className={styles.bottom}>
+            <p className={styles.colophon}>{S.colophon}</p>
+            <button type="button" className={styles.top} onClick={() => scrollToId('main')}>
+              {S.backToTop}
+              <Arrow dir="up" />
+            </button>
+          </div>
         </div>
-        <div className={styles.bottom}>
-          <span>© 2026 Shubham Singh · Built with care in Seattle</span>
-          <span className={styles.colophon}>
-            <InkMark className={styles.footMark} />
-            Background: <span className={styles.colophonJp}>墨流し</span> suminagashi, Japanese ink
-            marbling
-          </span>
-        </div>
-        <p className={styles.craft}>
-          Set in Newsreader &amp; Hanken Grotesk · ink simulated in WebGL · built with React &amp;
-          Vite
-        </p>
+      </div>
+      <div className="panorama" ref={mountShore}>
+        <img className="shore" src={asset('/shore.webp')} width={2880} height={672} loading="lazy" alt="" aria-hidden="true" />
+        <canvas aria-hidden="true" data-banks={asset('/banks.webp')} />
+        <SceneControl label="shoreline" />
       </div>
     </footer>
   );

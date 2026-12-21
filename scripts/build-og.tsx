@@ -17,17 +17,17 @@ import { cssVar } from './theme';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-// Warm paper-and-ink OG surface matching the live site. All colors are read
-// from src/index.css, the single source of truth for the theme.
+// Night-pond OG surface matching the site. All colors are read from
+// src/styles/tokens.css, the single source of truth for the theme.
 const TOKENS = {
-  bg: cssVar('--paper'),
-  bgElevated: cssVar('--bg-elevated'),
-  textPrimary: cssVar('--sumi'),
-  textSecondary: cssVar('--text-secondary'),
-  textTertiary: cssVar('--text-tertiary'),
-  accent: cssVar('--accent'),
-  accentDim: cssVar('--accent-dim'),
-  border: 'rgba(26, 26, 31, 0.16)',
+  bg: cssVar('--ground'),
+  bgElevated: cssVar('--ground-raised'),
+  textPrimary: cssVar('--paper'),
+  textSecondary: cssVar('--paper-2'),
+  textTertiary: cssVar('--paper-3'),
+  accent: cssVar('--shu'),
+  accentDim: cssVar('--kin'),
+  border: cssVar('--line-mid'),
 };
 
 function frame(eyebrow: string, title: string, footer: string) {
@@ -40,7 +40,7 @@ function frame(eyebrow: string, title: string, footer: string) {
         flexDirection: 'column',
         backgroundColor: TOKENS.bg,
         color: TOKENS.textPrimary,
-        fontFamily: 'Fraunces',
+        fontFamily: 'Zen Old Mincho',
         padding: '64px 72px',
         position: 'relative',
       }}
@@ -92,7 +92,7 @@ function frame(eyebrow: string, title: string, footer: string) {
         </div>
         <div
           style={{
-            fontFamily: 'Fraunces',
+            fontFamily: 'Zen Old Mincho',
             fontSize: title.length > 56 ? 60 : 76,
             lineHeight: 1.05,
             letterSpacing: '-0.02em',
@@ -133,7 +133,7 @@ function defaultFrame() {
         flexDirection: 'column',
         backgroundColor: TOKENS.bg,
         color: TOKENS.textPrimary,
-        fontFamily: 'Fraunces',
+        fontFamily: 'Zen Old Mincho',
         padding: '80px 90px',
         position: 'relative',
       }}
@@ -170,7 +170,7 @@ function defaultFrame() {
       >
         <div
           style={{
-            fontFamily: 'Fraunces',
+            fontFamily: 'Zen Old Mincho',
             fontSize: 104,
             lineHeight: 1,
             letterSpacing: '-0.03em',
@@ -179,7 +179,7 @@ function defaultFrame() {
           }}
         >
           <span>Shubham</span>
-          <span style={{ color: TOKENS.accent, fontStyle: 'italic' }}>Singh</span>
+          <span style={{ color: TOKENS.accent }}>Singh</span>
         </div>
         <div
           style={{

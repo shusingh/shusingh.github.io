@@ -85,8 +85,9 @@ d.edge({
   ],
   step: 3,
 });
-d.note(dump.cx, dump.bottom + 30, 'Before: {"x": null} arrived as a missing x', 'middle');
-d.note(tool.cx, tool.bottom + 30, 'Both paths now share one contract', 'middle');
+// Both notes are wider than their cards, so each sits 12px outward to keep a clear gap between them.
+d.note(dump.cx - 12, dump.bottom + 30, 'Before: {"x": null} arrived as a missing x', 'middle');
+d.note(tool.cx + 12, tool.bottom + 30, 'Both paths now share one contract', 'middle');
 d.badge(tool.right - 18, tool.top + 18, 4);
 
 export default d;

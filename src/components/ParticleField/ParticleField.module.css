@@ -1,0 +1,83 @@
+.field {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  /* Vertical swipes scroll the page and pinches zoom it; horizontal ones stir the grains. */
+  touch-action: pan-y pinch-zoom;
+}
+
+.controls {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--s-2);
+  text-align: center;
+}
+
+.buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--wash-strong);
+}
+
+.button:active:not(:disabled) {
+  background: rgba(236, 228, 210, 0.14);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline-offset: 0;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Full screen (src/effects/screen.ts): the controls sit centred under the artwork. */
+:global([data-expanded]) .controls {
+  width: min(800px, 100%);
+  margin: auto;
+}
+
+@media (min-width: 861px) and (max-width: 899px) {
+  :global([data-pond]:not([data-expanded])) .button {
+    width: 38px;
+  }
+}

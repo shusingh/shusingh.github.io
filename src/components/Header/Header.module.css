@@ -1,0 +1,308 @@
+/*
+ * Fixed rather than sticky: a fixed header is outside the scrolled content, so focusing its links never makes
+ * the browser scroll the page to "reveal" them (with the root's scroll padding, a sticky one did).
+ */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--header-h);
+  transition:
+    background-color var(--t-mid) var(--ease),
+    box-shadow var(--t-mid) var(--ease),
+    backdrop-filter var(--t-mid) var(--ease);
+}
+
+.scrolled {
+  background: rgba(10, 29, 31, 0.94);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--paper);
+  border-radius: 6px;
+}
+
+.mark {
+  width: 26px;
+  height: 26px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+
+/* On narrow phones the menu is an icon button like search beside it; its label stays for screen readers. */
+@media (max-width: 389px) {
+  .inner {
+    gap: 12px;
+  }
+
+  .menuButton {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .menuLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 339px) {
+  .name {
+    font-size: 1.0625rem;
+  }
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  margin-left: auto;
+}
+
+.links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  position: relative;
+  display: inline-block;
+  padding: 8px 12px;
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.link:hover {
+  color: var(--paper);
+}
+
+.active,
+.active:hover {
+  color: var(--kin);
+}
+
+/*
+ * The résumé pill fills with paper when grains have gathered into it (ResumeLink draws them on the canvas,
+ * which sits between the fill and the label). Leaving, the fill goes at once and the grains drift off.
+ */
+.resume {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--paper);
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  /* Leaving: the label turns light only once most of the fill has gone, so it never matches its background. */
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 90ms var(--ease) 90ms;
+}
+
+.resume[data-lit='true'] {
+  background-color: var(--paper);
+  border-color: var(--paper);
+  color: var(--ground);
+  /* Arriving: the fill comes in under the settling grains; the label turns dark once the fill is mostly in. */
+  transition:
+    background-color 260ms var(--ease) 300ms,
+    border-color 260ms var(--ease) 300ms,
+    color 100ms var(--ease) 450ms;
+}
+
+.resumeGrains {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.resumeLabel {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume,
+  .resume[data-lit='true'] {
+    transition: none;
+  }
+}
+
+.resumeActive {
+  border-color: var(--shu);
+}
+
+.menuButton {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.menuIcon {
+  position: relative;
+  width: 14px;
+  height: 10px;
+}
+
+.menuIcon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform var(--t-mid) var(--ease-out), top var(--t-mid) var(--ease-out);
+}
+
+.menuIcon span:first-child {
+  top: 1px;
+}
+
+.menuIcon span:last-child {
+  top: 7.5px;
+}
+
+.menuIcon[data-open='true'] span:first-child {
+  top: 4.5px;
+  transform: rotate(45deg);
+}
+
+.menuIcon[data-open='true'] span:last-child {
+  top: 4.5px;
+  transform: rotate(-45deg);
+}
+
+.sheet {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  z-index: 49;
+  background: rgba(10, 29, 31, 0.97);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  overflow-y: auto;
+  padding: var(--s-6) 0 var(--s-8);
+  animation: sheet-in var(--t-mid) var(--ease-out);
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.sheetLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.sheetLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheetActive {
+  color: var(--shu-text);
+}
+
+.sheetLabel {
+  margin-top: var(--s-6);
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.sheetMeta {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5);
+}
+
+.sheetMeta a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--paper-2);
+  font-size: var(--fs-body);
+}
+
+@media (max-width: 860px) {
+  .nav {
+    display: none;
+  }
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

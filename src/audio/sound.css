@@ -1,0 +1,7 @@
+[aria-label="Sound"][aria-pressed="false"] .sound-waves,
+[aria-label="Sound"][aria-pressed="true"] .sound-muted {
+  display: none;
+}
+[aria-label="Sound"][aria-pressed="true"] {
+  color: var(--kin);
+}

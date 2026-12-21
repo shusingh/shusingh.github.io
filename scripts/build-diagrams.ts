@@ -26,11 +26,11 @@ const fontCacheDir = path.join(root, 'node_modules', '.cache', 'diagram-fonts');
 const SCALE = 2;
 
 const FONTS = [
-  '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff',
-  '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff',
-  '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-600-normal.woff',
-  '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff',
-  '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff',
+  '@fontsource/m-plus-2/files/m-plus-2-latin-400-normal.woff',
+  '@fontsource/m-plus-2/files/m-plus-2-latin-500-normal.woff',
+  '@fontsource/m-plus-2/files/m-plus-2-latin-600-normal.woff',
+  '@fontsource/m-plus-1-code/files/m-plus-1-code-latin-400-normal.woff',
+  '@fontsource/m-plus-1-code/files/m-plus-1-code-latin-500-normal.woff',
 ];
 
 /**
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
     const name = file.replace(/\.(svg|ts)$/, '');
     const svg = await loadSvg(file);
     const resvg = new Resvg(svg, {
-      font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Hanken Grotesk' },
+      font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'M PLUS 2' },
       fitTo: { mode: 'zoom', value: SCALE },
     });
     const png = resvg.render().asPng();

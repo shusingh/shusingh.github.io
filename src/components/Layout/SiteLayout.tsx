@@ -1,183 +1,130 @@
-import { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 
-import { BackToTop } from '@/components/BackToTop/BackToTop';
+import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { Footer } from '@/components/Footer/Footer';
-import { FluidBackground } from '@/components/FluidBackground/FluidBackground';
-import { LoadingIntro } from '@/components/LoadingIntro/LoadingIntro';
-import { Nav } from '@/components/Nav/Nav';
+import { Header } from '@/components/Header/Header';
+import { SearchRoot } from '@/features/search/SearchRoot';
+import { holdInView, onAnchorClick } from '@/lib/scroll';
+import { useInPageHref } from '@/lib/useInPageHref';
 
 import styles from './SiteLayout.module.css';
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname]);
-
-  return null;
-}
+const POSITIONS_KEY = 'grain:v1:scroll';
+const POSITIONS_CAP = 50;
 
 /**
- * Kentō cursor. In woodblock printing, kentō marks are the carved corner
- * registrations that align the paper to the block. Here the pointer is a fine
- * ink dot inside a small breathing frame of corner brackets; hovering an
- * interactive element sends the corners out to register it. Falls back to the
- * native cursor for touch input and reduced motion.
+ * Scroll positions by history entry, kept for this tab in sessionStorage so a reload, or Back from another site,
+ * returns to the same place; the browser's own restoration runs before the page has rendered, so it is turned off.
  */
-function KentoCursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const nwRef = useRef<HTMLDivElement>(null);
-  const neRef = useRef<HTMLDivElement>(null);
-  const swRef = useRef<HTMLDivElement>(null);
-  const seRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const dot = dotRef.current;
-    const corners = [nwRef.current, neRef.current, swRef.current, seRef.current];
-    if (!dot || corners.some((c) => c === null)) return undefined;
-    const dotEl: HTMLDivElement = dot;
-    const marks = corners as HTMLDivElement[];
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const coarsePointer = window.matchMedia('(pointer: coarse)');
-    if (reducedMotion.matches || coarsePointer.matches) {
-      return undefined;
+function loadPositions(): Map<string, number> {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(POSITIONS_KEY) ?? '[]');
+    if (Array.isArray(raw)) {
+      return new Map(raw.filter((p): p is [string, number] => Array.isArray(p) && typeof p[0] === 'string' && Number.isFinite(p[1])));
     }
+  } catch {
+    /* Storage blocked or corrupt: positions last for this page only. */
+  }
+  return new Map();
+}
 
-    document.documentElement.classList.add('kento-cursor');
+const positions = loadPositions();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-    const MARK = 11; // corner bracket size, must match the CSS
-    let pointerX = window.innerWidth / 2;
-    let pointerY = window.innerHeight * 0.3;
-    let target: Element | null = null;
-    let visible = false;
-    let cx = pointerX;
-    let cy = pointerY;
-    let hw = 13;
-    let hh = 13;
-    let pulse = 0;
-    let lastTime = performance.now();
-    let raf = 0;
+let pendingWrite = 0;
+function writePositions() {
+  window.clearTimeout(pendingWrite);
+  pendingWrite = 0;
+  try {
+    sessionStorage.setItem(POSITIONS_KEY, JSON.stringify([...positions].slice(-POSITIONS_CAP)));
+  } catch {
+    /* Storage blocked or full: positions last for this page only. */
+  }
+}
+function persistPositions() {
+  if (!pendingWrite) pendingWrite = window.setTimeout(writePositions, 400);
+}
+// A reload or a link to another site within the write delay still keeps the latest position.
+window.addEventListener('pagehide', () => pendingWrite && writePositions());
 
-    function frame(now: number) {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      const element = target instanceof Element && target.isConnected ? target : null;
-      const interactive = element?.closest<HTMLElement>(
-        'a, button, input, textarea, select, [role="button"]'
-      );
-      const overProse = !interactive && Boolean(element?.closest('p, li, blockquote, pre'));
-
-      let tx = pointerX;
-      let ty = pointerY;
-      // Slow breathing at rest, like paper settling.
-      let thw = 13 + Math.sin(now / 900) * 1.2;
-      let thh = thw;
-      if (interactive) {
-        const rect = interactive.getBoundingClientRect();
-        tx = rect.left + rect.width / 2;
-        ty = rect.top + rect.height / 2;
-        thw = rect.width / 2 + 7;
-        thh = rect.height / 2 + 7;
-      }
-
-      pulse = Math.max(0, pulse - dt * 6);
-      const shrink = pulse * 4;
-      const ease = 1 - Math.exp(-(interactive ? 14 : 20) * dt);
-      cx += (tx - cx) * ease;
-      cy += (ty - cy) * ease;
-      hw += (thw - shrink - hw) * ease;
-      hh += (thh - shrink - hh) * ease;
-
-      marks[0].style.transform = `translate3d(${cx - hw}px, ${cy - hh}px, 0)`;
-      marks[1].style.transform = `translate3d(${cx + hw - MARK}px, ${cy - hh}px, 0)`;
-      marks[2].style.transform = `translate3d(${cx - hw}px, ${cy + hh - MARK}px, 0)`;
-      marks[3].style.transform = `translate3d(${cx + hw - MARK}px, ${cy + hh - MARK}px, 0)`;
-      const opacity = !visible ? '0' : overProse ? '0.18' : '1';
-      for (const mark of marks) {
-        mark.style.opacity = opacity;
-        mark.classList.toggle(styles.cornerHot, Boolean(interactive));
-      }
-      dotEl.style.transform = `translate3d(${pointerX - 1.75}px, ${pointerY - 1.75}px, 0)`;
-      dotEl.style.opacity = visible ? '1' : '0';
-
-      raf = window.requestAnimationFrame(frame);
-    }
-
-    function handlePointerMove(event: PointerEvent) {
-      if (event.pointerType !== 'mouse') return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      target = event.target instanceof Element ? event.target : null;
-      visible = true;
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (event.pointerType !== 'mouse') return;
-      pulse = 1;
-    }
-
-    function hide() {
-      visible = false;
-    }
-
-    function handleScroll() {
-      // The element under the pointer changes as the page scrolls beneath it.
-      target = document.elementFromPoint(pointerX, pointerY);
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('pointerleave', hide);
-    window.addEventListener('blur', hide);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    raf = window.requestAnimationFrame(frame);
-
-    return () => {
-      document.documentElement.classList.remove('kento-cursor');
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointerleave', hide);
-      window.removeEventListener('blur', hide);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  return (
-    <div aria-hidden="true">
-      <div ref={nwRef} className={`${styles.corner} ${styles.cornerNw}`} />
-      <div ref={neRef} className={`${styles.corner} ${styles.cornerNe}`} />
-      <div ref={swRef} className={`${styles.corner} ${styles.cornerSw}`} />
-      <div ref={seRef} className={`${styles.corner} ${styles.cornerSe}`} />
-      <div ref={dotRef} className={styles.cursorDot} />
-    </div>
-  );
+function decode(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
 }
 
 export function SiteLayout() {
-  const { pathname } = useLocation();
-  const isHome = pathname === '/';
+  const location = useLocation();
+  const { pathname, hash, key, search } = location;
+  const navigation = useNavigationType();
+  const main = useRef<HTMLElement>(null);
+  const shown = useRef(pathname);
+  const spot = useRef({ pathname, hash });
+  const skipHref = useInPageHref('main');
+  // Stops keeping an explicit section in view once the next navigation happens.
+  const release = useRef<() => void>(() => {});
+
+  // Remember how far down each page was, so Back returns to the same place. Only real scroll events record a
+  // position. The listener moves to the new history entry in the layout phase, before the new page scrolls
+  // anywhere, so no scroll of one page is ever recorded against another.
+  useLayoutEffect(() => {
+    const save = () => {
+      positions.delete(key);
+      positions.set(key, window.scrollY);
+      persistPositions();
+    };
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [key]);
+
+  // New page: start at the top (or at the anchor, or where Back left it), and move focus to the content
+  // for keyboard and screen reader users. Only on a real change of page, never on first load.
+  useLayoutEffect(() => {
+    const samePlace = spot.current.pathname === pathname && spot.current.hash === hash;
+    spot.current = { pathname, hash };
+    // A replace that only changes the query or state (typing in a search, choosing a filter) leaves the reader where
+    // they are, and leaves a section hold running.
+    if (samePlace && navigation === 'REPLACE') {
+      // A replace gives the history entry a new key; Back to it must still find where the reader is.
+      positions.set(key, window.scrollY);
+      persistPositions();
+      return;
+    }
+    release.current();
+    // An explicit destination: a #fragment, or ?section=<heading id> (the shareable section links).
+    const section = new URLSearchParams(search).get('section');
+    const targetId = hash ? decode(hash) : section;
+    const target = targetId ? document.getElementById(targetId) : null;
+    // Back and Forward return to exactly where the reader was, even on a URL that names a section.
+    if (navigation === 'POP' && positions.has(key)) window.scrollTo(0, positions.get(key) ?? 0);
+    else if (target) {
+      target.scrollIntoView();
+      release.current = holdInView(target);
+    } else window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    (target ?? main.current)?.focus({ preventScroll: true });
+  }, [pathname, hash, key, search, navigation]);
 
   return (
     <>
-      <ScrollToTop />
-      <FluidBackground interactive={isHome} />
-      <KentoCursor />
-      <LoadingIntro />
-      <a href="#main-content" className={styles.skipLink}>
+      <a className="skip-link" href={skipHref} onClick={onAnchorClick('main')}>
         Skip to content
       </a>
-      <Nav />
-      {/* Keyed on the route so each page plays a soft entrance. */}
-      <main key={pathname} id="main-content" className={styles.main}>
-        <Outlet />
+      <Header />
+      <main id="main" ref={main} tabIndex={-1} className={styles.main}>
+        <ErrorBoundary resetKey={pathname}>
+          <div key={pathname} className={styles.page}>
+            <Outlet />
+          </div>
+        </ErrorBoundary>
       </main>
       <Footer />
-      <BackToTop />
+      <SearchRoot />
     </>
   );
 }

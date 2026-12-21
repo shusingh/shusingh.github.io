@@ -1,45 +1,76 @@
-import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 
+import { ExpandButton } from '@/features/reading/ExpandButton';
+import { useScrollRegion } from '@/lib/useScrollRegion';
+
+import { DIAGRAM_STRINGS as N } from './constants';
 import styles from './MdxDiagrams.module.css';
 
-type Direction = 'horizontal' | 'vertical';
+/*
+ * Diagram components used inside the MDX case studies and essays.
+ */
 
-interface DiagramFigureProps {
-  children: React.ReactNode;
-  caption?: string;
-}
-
-function DiagramFigure({ children, caption }: DiagramFigureProps) {
+/** A diagram's frame. `name` is built from the diagram's own labels and names it when there is no caption. */
+function Figure({ children, caption, name, wide }: { children: ReactNode; caption?: string; name: string; wide?: boolean }) {
+  const label = caption || name || N.fallback;
+  const { ref, regionProps } = useScrollRegion<HTMLDivElement>(label);
   return (
-    <figure className={styles.figure}>
-      {children}
+    <figure className={`${styles.figure} ${wide ? styles.wide : ''}`}>
+      <div ref={ref} className={styles.plate} {...regionProps}>
+        {children}
+      </div>
+      {/* Drawn again in the viewer, on the same plate, at its full width here including any part scrolled out of view. */}
+      <ExpandButton
+        name={label}
+        placement="caption"
+        describe={() => {
+          const plate = ref.current;
+          if (!plate) return null;
+          const width = plate.scrollWidth + plate.offsetWidth - plate.clientWidth;
+          return { kind: 'node', node: children, caption: caption ?? '', name: label, width, frameClass: styles.plate };
+        }}
+      />
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
     </figure>
   );
 }
 
+function Arrow({ vertical }: { vertical?: boolean }) {
+  return (
+    <span className={`${styles.arrow} ${vertical ? styles.arrowDown : ''}`}>
+      <span className="visually-hidden">to</span>
+      <svg viewBox="0 0 24 10" aria-hidden="true">
+        <path d="M1 5h20M17 1.5 21 5l-4 3.5" />
+      </svg>
+    </span>
+  );
+}
+
 export interface FlowDiagramProps {
   nodes: string[];
-  direction?: Direction;
+  direction?: 'horizontal' | 'vertical';
   caption?: string;
 }
 
-export function FlowDiagram({
-  nodes,
-  direction = 'horizontal',
-  caption,
-}: FlowDiagramProps) {
+export function FlowDiagram({ nodes, direction = 'horizontal', caption }: FlowDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.path(nodes)}>
+      {/* Each arrow travels with the node after it, so a wrapped line never ends on an arrow. */}
       <div className={styles.flow} data-direction={direction}>
-        {nodes.map((node, index) => (
-          <Fragment key={`${node}-${index}`}>
-            <span className={styles.node}>{node}</span>
-            {index < nodes.length - 1 ? <span className={styles.arrow}>to</span> : null}
-          </Fragment>
-        ))}
+        {nodes.map((node, index) =>
+          index === 0 ? (
+            <span key={`${node}-${index}`} className={styles.node}>
+              {node}
+            </span>
+          ) : (
+            <span key={`${node}-${index}`} className={styles.step}>
+              <Arrow vertical={direction === 'vertical'} />
+              <span className={styles.node}>{node}</span>
+            </span>
+          )
+        )}
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -53,23 +84,29 @@ export interface LoopDiagramProps {
 
 export function LoopDiagram({ steps, decision, yes, no, caption }: LoopDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
-      <div className={styles.loopGrid}>
-        <div className={styles.loopSteps}>
+    <Figure caption={caption} name={N.loop(steps, decision)}>
+      <div className={styles.loop}>
+        <ol className={styles.loopSteps}>
           {steps.map((step, index) => (
-            <div className={styles.loopStep} key={`${step}-${index}`}>
+            <li className={styles.loopStep} key={`${step}-${index}`}>
               <span className={styles.stepNumber}>{index + 1}</span>
-              <span className={styles.node}>{step}</span>
-            </div>
+              <span className={styles.stepText}>{step}</span>
+            </li>
           ))}
-        </div>
-        <div className={styles.loopDecision}>
+        </ol>
+        <div className={styles.decision}>
           <p className={styles.decisionTitle}>{decision}</p>
-          <p className={styles.decisionMeta}>yes: {yes}</p>
-          <p className={styles.decisionMeta}>no: {no}</p>
+          <p className={styles.branch}>
+            <span className={styles.branchKey}>yes</span>
+            {yes}
+          </p>
+          <p className={styles.branch}>
+            <span className={`${styles.branchKey} ${styles.branchNo}`}>no</span>
+            {no}
+          </p>
         </div>
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -87,25 +124,25 @@ export interface HubDiagramProps {
 
 export function HubDiagram({ left, center, right, caption }: HubDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.path([left.title, center, N.list(right.map((item) => item.title))])}>
       <div className={styles.hub}>
-        <div className={styles.hubColumn}>
-          <div className={styles.hubItem}>
-            <p className={styles.hubTitle}>{left.title}</p>
-            {left.body ? <p className={styles.hubBody}>{left.body}</p> : null}
-          </div>
+        <div className={styles.hubItem}>
+          <p className={styles.itemTitle}>{left.title}</p>
+          {left.body ? <p className={styles.itemBody}>{left.body}</p> : null}
         </div>
+        <Arrow />
         <div className={styles.hubCenter}>{center}</div>
-        <div className={styles.hubColumn}>
+        <Arrow />
+        <ul className={styles.hubList}>
           {right.map((item) => (
-            <div className={styles.hubItem} key={item.title}>
-              <p className={styles.hubTitle}>{item.title}</p>
-              {item.body ? <p className={styles.hubBody}>{item.body}</p> : null}
-            </div>
+            <li className={styles.hubItem} key={item.title}>
+              <p className={styles.itemTitle}>{item.title}</p>
+              {item.body ? <p className={styles.itemBody}>{item.body}</p> : null}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -121,41 +158,25 @@ export interface SequenceDiagramProps {
   caption?: string;
 }
 
-export function SequenceDiagram({
-  leftTitle,
-  rightTitle,
-  events,
-  caption,
-}: SequenceDiagramProps) {
+export function SequenceDiagram({ leftTitle, rightTitle, events, caption }: SequenceDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.pair(leftTitle, rightTitle)}>
       <div className={styles.sequence}>
-        <div className={styles.lane}>
-          <div className={styles.laneTitle}>{leftTitle}</div>
-          {events.map((event, index) =>
-            event.side === 'left' ? (
-              <div className={styles.event} data-side="left" key={`${event.label}-${index}`}>
+        <p className={styles.laneTitle}>{leftTitle}</p>
+        <p className={`${styles.laneTitle} ${styles.laneRight}`}>{rightTitle}</p>
+        <ol className={styles.events}>
+          {events.map((event, index) => (
+            <li className={styles.event} data-side={event.side} key={`${event.label}-${index}`}>
+              <span className={styles.eventIndex}>{index + 1}</span>
+              <span className={styles.eventLabel}>
+                <span className="visually-hidden">{event.side === 'left' ? leftTitle : rightTitle}: </span>
                 {event.label}
-              </div>
-            ) : (
-              <span key={`${event.label}-${index}`} />
-            )
-          )}
-        </div>
-        <div className={styles.lane}>
-          <div className={styles.laneTitle}>{rightTitle}</div>
-          {events.map((event, index) =>
-            event.side === 'right' ? (
-              <div className={styles.event} data-side="right" key={`${event.label}-${index}`}>
-                {event.label}
-              </div>
-            ) : (
-              <span key={`${event.label}-${index}`} />
-            )
-          )}
-        </div>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -171,20 +192,22 @@ export interface LayerDiagramProps {
 
 export function LayerDiagram({ groups, caption }: LayerDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.list(groups.map((group) => group.title))}>
       <div className={styles.layers}>
         {groups.map((group) => (
-          <section className={styles.layer} key={group.title} aria-label={group.title}>
-            <h4 className={styles.layerTitle}>{group.title}</h4>
-            <ul className={styles.layerItems}>
+          <div className={styles.layer} key={group.title}>
+            <p className={styles.layerTitle}>{group.title}</p>
+            <ul className={styles.chips}>
               {group.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li className={styles.chip} key={item}>
+                  {item}
+                </li>
               ))}
             </ul>
-          </section>
+          </div>
         ))}
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -202,28 +225,21 @@ export interface ComparisonDiagramProps {
 
 export function ComparisonDiagram({ left, right, caption }: ComparisonDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.pair(left.title, right.title)}>
       <div className={styles.comparison}>
         {[left, right].map((column, index) => (
-          <section
-            className={styles.comparisonColumn}
-            data-emphasis={index === 1 ? 'strong' : 'muted'}
-            key={column.title}
-            aria-label={column.title}
-          >
-            {column.eyebrow ? (
-              <p className={styles.comparisonEyebrow}>{column.eyebrow}</p>
-            ) : null}
-            <h4 className={styles.comparisonTitle}>{column.title}</h4>
-            <ul className={styles.comparisonItems}>
+          <div className={styles.column} data-emphasis={index === 1 ? 'strong' : 'muted'} key={column.title}>
+            {column.eyebrow ? <p className={styles.columnEyebrow}>{column.eyebrow}</p> : null}
+            <p className={styles.columnTitle}>{column.title}</p>
+            <ul className={styles.columnItems}>
               {column.items.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </section>
+          </div>
         ))}
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -239,19 +255,19 @@ export interface TimelineDiagramProps {
 
 export function TimelineDiagram({ steps, caption }: TimelineDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
+    <Figure caption={caption} name={N.path(steps.map((step) => step.title))}>
       <ol className={styles.timeline}>
         {steps.map((step, index) => (
           <li className={styles.timelineStep} key={step.title}>
-            <span className={styles.timelineMarker}>{index + 1}</span>
+            <span className={styles.stepNumber}>{index + 1}</span>
             <div>
-              <h4 className={styles.timelineTitle}>{step.title}</h4>
+              <p className={styles.timelineTitle}>{step.title}</p>
               <p className={styles.timelineBody}>{step.body}</p>
             </div>
           </li>
         ))}
       </ol>
-    </DiagramFigure>
+    </Figure>
   );
 }
 
@@ -265,59 +281,53 @@ export interface InterfaceSurfaceDiagramProps {
   caption?: string;
 }
 
-export function InterfaceSurfaceDiagram({
-  title,
-  statusItems,
-  workspaceTitle,
-  workspaceItems,
-  evidenceItems,
-  actions,
-  caption,
-}: InterfaceSurfaceDiagramProps) {
+export function InterfaceSurfaceDiagram({ title, statusItems, workspaceTitle, workspaceItems, evidenceItems, actions, caption }: InterfaceSurfaceDiagramProps) {
   return (
-    <DiagramFigure caption={caption}>
-      <div className={styles.surfaceShell}>
-        <div className={styles.surfaceTopbar}>
-          <span className={styles.surfaceDot} />
-          <span className={styles.surfaceDot} />
-          <span className={styles.surfaceDot} />
+    <Figure caption={caption} name={title} wide>
+      <div className={styles.surface}>
+        <div className={styles.surfaceBar}>
+          <span className={styles.dot} />
+          <span className={styles.dot} />
+          <span className={styles.dot} />
           <strong>{title}</strong>
         </div>
         <div className={styles.surfaceGrid}>
-          <aside className={styles.surfaceRail} aria-label="Agent status">
-            <p className={styles.surfaceLabel}>Status</p>
-            {statusItems.map((item, index) => (
-              <div className={styles.surfaceStatus} key={item}>
-                <span className={styles.surfaceStatusIndex}>{index + 1}</span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </aside>
-          <section className={styles.surfaceWorkspace} aria-label={workspaceTitle}>
-            <p className={styles.surfaceLabel}>{workspaceTitle}</p>
+          <div className={styles.pane}>
+            <p className={styles.paneLabel}>Status</p>
+            <ol className={styles.statusList}>
+              {statusItems.map((item, index) => (
+                <li key={item}>
+                  <span className={styles.stepNumber}>{index + 1}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className={styles.pane}>
+            <p className={styles.paneLabel}>{workspaceTitle}</p>
             {workspaceItems.map((item) => (
-              <div className={styles.surfaceLine} key={item}>
+              <p className={styles.line} key={item}>
                 {item}
-              </div>
+              </p>
             ))}
-            <div className={styles.surfaceActions}>
+            <div className={styles.actions}>
               {actions.map((action) => (
-                <span className={styles.surfaceAction} key={action}>
+                <span className={styles.action} key={action}>
                   {action}
                 </span>
               ))}
             </div>
-          </section>
-          <aside className={styles.surfaceEvidence} aria-label="Evidence">
-            <p className={styles.surfaceLabel}>Evidence</p>
+          </div>
+          <div className={styles.pane}>
+            <p className={styles.paneLabel}>Evidence</p>
             {evidenceItems.map((item) => (
-              <div className={styles.surfaceCitation} key={item}>
+              <p className={styles.citation} key={item}>
                 {item}
-              </div>
+              </p>
             ))}
-          </aside>
+          </div>
         </div>
       </div>
-    </DiagramFigure>
+    </Figure>
   );
 }

@@ -1,0 +1,330 @@
+.page {
+  padding-top: clamp(48px, 8vw, 104px);
+}
+
+.header {
+  align-items: start;
+  padding-bottom: var(--s-7);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The rail holds the label and, under it, the one-page PDF. */
+.headerRail {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-6);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 0.95rem;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.title {
+  font-size: var(--fs-h1);
+}
+
+.summary {
+  margin-top: var(--s-5);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--paper-read);
+  max-width: 58ch;
+}
+
+.contact {
+  list-style: none;
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+}
+
+.contact a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.25em;
+}
+
+.contact a:hover {
+  text-decoration-color: var(--shu);
+}
+
+.download {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ground);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pdf:hover {
+  background: #fff7e8;
+}
+
+.pdfNote {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.section {
+  align-items: start;
+  padding: var(--s-7) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sectionTitle {
+  font-size: var(--fs-rail);
+  line-height: 1.15;
+}
+
+.employer {
+  margin-bottom: var(--s-5);
+}
+
+.employerName {
+  font-size: 1.5rem;
+}
+
+.employerMeta {
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.roles {
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+}
+
+.group + .group {
+  margin-top: var(--s-6);
+}
+
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.stack {
+  font-family: var(--font-text);
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  color: var(--paper-3);
+}
+
+.items {
+  margin: var(--s-3) 0 0;
+  padding-left: 1.15em;
+  display: grid;
+  gap: 10px;
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  color: var(--paper-read);
+  max-width: 72ch;
+}
+
+.items li::marker {
+  color: var(--paper-3);
+}
+
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-5);
+}
+
+.project p {
+  margin-top: 6px;
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  color: var(--paper-read);
+  max-width: 72ch;
+}
+
+.projectTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.projectTitle a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--shu);
+  text-underline-offset: 0.25em;
+}
+
+.projectTitle a:hover {
+  color: var(--shu-text);
+}
+
+.skills {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.skills div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--s-4);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.skills dt {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.skills dd {
+  margin: 0;
+  color: var(--paper-read);
+}
+
+.education {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 20px;
+  max-width: 72ch;
+  font-size: var(--fs-body);
+  color: var(--paper-read);
+}
+
+.period {
+  color: var(--paper-3);
+  font-size: var(--fs-small);
+}
+
+/* One column: the rail and main dissolve into one sequence, so the PDF comes after the contact line, not before the name. */
+@media (max-width: 1020px) {
+  .headerRail,
+  .headerMain {
+    display: contents;
+  }
+  .eyebrow {
+    order: 1;
+    padding-top: 0;
+    margin-bottom: var(--s-4);
+  }
+  .headerMain > * {
+    order: 2;
+  }
+  .download {
+    order: 3;
+    margin-top: var(--s-6);
+  }
+  .sectionTitle {
+    margin-bottom: var(--s-4);
+  }
+}
+
+@media (max-width: 760px) {
+  .skills div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Printed, the page is the resume: ink on paper, nothing to click, two pages, sections kept whole where they fit. */
+@media print {
+  .page {
+    padding-top: 0;
+  }
+  .headerRail {
+    display: none;
+  }
+  .headerMain {
+    display: block;
+    grid-column: 1 / -1;
+  }
+  .header {
+    padding: 0 0 10pt;
+  }
+  .summary {
+    margin-top: 6pt;
+  }
+  .contact {
+    margin-top: 6pt;
+  }
+  .section {
+    padding: 9pt 0;
+  }
+  .employer {
+    margin-bottom: 8pt;
+  }
+  .group + .group {
+    margin-top: 9pt;
+  }
+  .items {
+    gap: 3pt;
+    margin-top: 4pt;
+  }
+  .projects {
+    gap: 7pt;
+  }
+  .skills {
+    gap: 4pt;
+  }
+  .sectionTitle {
+    break-after: avoid;
+  }
+  .group,
+  .project,
+  .skills div,
+  .education {
+    break-inside: avoid;
+  }
+  .projectTitle a,
+  .contact a {
+    text-decoration: none;
+  }
+}
+
+/* On screen, the contact and project links meet the 24 pixel minimum target size. */
+@media screen {
+  .contact a,
+  .projectTitle a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    min-width: 24px;
+  }
+}

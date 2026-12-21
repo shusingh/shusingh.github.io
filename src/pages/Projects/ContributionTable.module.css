@@ -1,0 +1,162 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.table th,
+.table td {
+  padding: var(--s-4) var(--s-4) var(--s-4) 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+  font-weight: 400;
+}
+
+/* The header row starts under the same rule, and at the same height, as the group's name in the rail. */
+.table thead th {
+  padding-top: var(--s-6);
+  padding-bottom: var(--s-3);
+  border-top-color: var(--line-mid);
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 1px solid var(--line);
+}
+
+.project {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--paper-2);
+  white-space: nowrap;
+}
+
+.change {
+  min-width: 0;
+}
+
+.upstreamInline,
+.metaInline {
+  display: none;
+}
+
+.link {
+  font-size: var(--fs-body);
+  color: var(--paper);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.link:hover {
+  color: var(--shu-text);
+}
+
+.note {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--paper-3);
+}
+
+.note mark {
+  background: rgba(217, 168, 78, 0.22);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Merged is filled, open is an outline: the difference shows without colour. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 10px 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-meta);
+  color: var(--paper-2);
+  white-space: nowrap;
+}
+
+.state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.state[data-state='merged'] {
+  border-color: transparent;
+  background: rgba(156, 195, 196, 0.16);
+  color: var(--mizu);
+}
+
+.state[data-state='merged']::before {
+  background: currentColor;
+}
+
+.year {
+  color: var(--paper-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.table .pr {
+  padding-right: 0;
+  text-align: right;
+}
+
+.prLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--paper-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.prLink:hover {
+  color: var(--paper);
+}
+
+/* Every contribution so far is from one year; at mid widths the column gives its room to the titles. */
+@media (max-width: 1100px) {
+  .year {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .table thead,
+  .project,
+  .stateCell,
+  .pr {
+    display: none;
+  }
+  .table th,
+  .table td {
+    padding-right: 0;
+  }
+  .upstreamInline {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--paper-3);
+    overflow-wrap: anywhere;
+  }
+  .metaInline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px var(--s-4);
+    margin-top: var(--s-2);
+  }
+}

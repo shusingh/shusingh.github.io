@@ -6,6 +6,7 @@ import {
   SITE_ORIGIN,
   SITE_TITLE,
 } from '../src/lib/site';
+import { topics } from '../src/data/discovery';
 import {
   distDir,
   loadProjectFrontmatter,
@@ -19,6 +20,8 @@ interface StaticRouteMeta {
   description: string;
   type: 'website' | 'article';
   image: string;
+  /** Pages that hold only the visitor's own data are kept out of search engines. */
+  noIndex?: boolean;
 }
 
 function escapeAttribute(value: string): string {
@@ -73,6 +76,7 @@ function applyMeta(template: string, meta: StaticRouteMeta): string {
   html = upsertMeta(html, 'name', 'twitter:title', fullTitle);
   html = upsertMeta(html, 'name', 'twitter:description', meta.description);
   html = upsertMeta(html, 'name', 'twitter:image', meta.image);
+  if (meta.noIndex) html = upsertMeta(html, 'name', 'robots', 'noindex, nofollow');
   return html;
 }
 
@@ -140,7 +144,37 @@ export function buildStaticMeta(): void {
       type: 'website',
       image: `${SITE_ORIGIN}/og/default.png`,
     },
+    {
+      path: '/resume',
+      title: 'Resume',
+      description: 'Resume of Shubham Singh, SDE II at Amazon: experience, skills, projects and education.',
+      type: 'website',
+      image: `${SITE_ORIGIN}/og/default.png`,
+    },
+    {
+      path: '/topics',
+      title: 'Topics',
+      description: 'Case studies, projects and essays by Shubham Singh, grouped by topic.',
+      type: 'website',
+      image: `${SITE_ORIGIN}/og/default.png`,
+    },
+    {
+      path: '/saved',
+      title: 'Saved',
+      description: 'Case studies, projects and essays saved in this browser.',
+      type: 'website',
+      image: `${SITE_ORIGIN}/og/default.png`,
+      noIndex: true,
+    },
   ];
+
+  const topicRoutes: StaticRouteMeta[] = topics.map((topic) => ({
+    path: `/topics/${topic.slug}`,
+    title: topic.label,
+    description: topic.scope,
+    type: 'website',
+    image: `${SITE_ORIGIN}/og/default.png`,
+  }));
 
   const workRoutes: StaticRouteMeta[] = loadWorkFrontmatter().map((frontmatter) => ({
     path: `/work/${frontmatter.slug}`,
@@ -166,7 +200,7 @@ export function buildStaticMeta(): void {
     image: `${SITE_ORIGIN}/og/project-${frontmatter.slug}.png`,
   }));
 
-  const routes = [...staticRoutes, ...workRoutes, ...projectRoutes, ...writingRoutes];
+  const routes = [...staticRoutes, ...topicRoutes, ...workRoutes, ...projectRoutes, ...writingRoutes];
   routes.forEach((meta) => writeRoute(template, meta));
   console.log(`[static-meta] wrote ${routes.length} HTML entry points`);
 }

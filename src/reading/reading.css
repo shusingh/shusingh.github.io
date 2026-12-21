@@ -1,0 +1,106 @@
+/*
+ * Essay reading treatment: larger opening paragraph, one gold highlight, distinct inline marks and
+ * highlighted code. `.essay.essay` outranks the matching .prose rules.
+ */
+.essay.essay {
+  --text-col: 62ch;
+  line-height: 1.79;
+  color: #dddacb;
+  font-kerning: normal;
+}
+.essay.essay > p:first-child {
+  font: 500 clamp(1.25rem, 1.07rem + 0.56vw, 1.59rem)/1.57 var(--font-display);
+  max-width: min(100%, 44rem);
+  color: var(--paper);
+  margin-bottom: 1.15em;
+  text-wrap: pretty;
+}
+.essay p {
+  text-wrap: pretty;
+}
+.essay mark {
+  color: #ffe3a3;
+  background: linear-gradient(
+    transparent 49%,
+    #d9a84e26 49%,
+    #d9a84e26 94%,
+    transparent 94%
+  );
+  padding-inline: 0.045em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.essay.essay strong {
+  font-weight: 650;
+  color: #fff1cf;
+}
+.essay.essay em {
+  color: #f5d8bd;
+}
+.essay.essay a {
+  color: #aadad6;
+  text-decoration-color: #81bdb68a;
+  text-decoration-thickness: 1px;
+}
+.essay.essay a:hover {
+  color: #fff0d4;
+  text-decoration-color: var(--shu-text);
+}
+.essay.essay h2 {
+  margin-top: 2.12em;
+  line-height: 1.27;
+  color: #f3ecda;
+}
+.essay.essay h3 {
+  color: #b8d8d5;
+}
+.essay.essay :is(ul, ol) li::marker {
+  color: var(--kin);
+}
+.essay.essay blockquote {
+  font: 500 1.12em/1.65 var(--font-display);
+  color: var(--paper);
+  padding: 1em 1.4em;
+  background: #e4bd6410;
+}
+.essay.essay :not(pre) > code {
+  color: #ffba96;
+  background: #ee956d12;
+  font-size: 0.91em;
+  border: 1px solid #ee956d20;
+  padding: 0.07em 0.28em;
+}
+.essay.essay pre {
+  color: #d3dfd7;
+  line-height: 1.74;
+  padding: 1.32em;
+  border-radius: 8px;
+}
+.essay :is(.hljs-keyword, .hljs-literal, .hljs-meta) {
+  color: #ffa480;
+}
+.essay :is(.hljs-string, .hljs-regexp, .hljs-attr) {
+  color: #addacc;
+}
+.essay :is(.hljs-title, .hljs-number, .hljs-built_in) {
+  color: #f0c77d;
+}
+.essay :is(.hljs-type, .hljs-variable, .hljs-params) {
+  color: #bcdafa;
+}
+.essay .hljs-comment {
+  color: #91a69c;
+  font-style: italic;
+}
+@media (forced-colors: active) {
+  .essay mark {
+    color: MarkText;
+    background: Mark;
+  }
+}
+@media print {
+  .essay.essay.essay * {
+    color: inherit;
+    background: transparent;
+  }
+}

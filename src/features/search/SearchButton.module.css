@@ -1,0 +1,93 @@
+/* On wide screens it reads like the header links; on narrow ones it is a pill beside the menu button. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper-2);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.button:hover {
+  color: var(--paper);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.hint {
+  padding: 1px 6px;
+  border: 1px solid var(--line-mid);
+  border-radius: 5px;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--paper-3);
+}
+
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .button {
+    margin-left: auto;
+    /* Sits closer to the menu button than the header's usual gap. */
+    margin-right: calc(var(--s-3) - var(--s-5));
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--paper);
+  }
+  .hint {
+    display: none;
+  }
+}
+
+/* Phones keep the icon beside the menu button; the label stays the button's accessible name. */
+@media (max-width: 520px) {
+  .button {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* The header's gap tightens to 12px here; keep 8px between the search and menu circles so their rings stay apart. */
+@media (max-width: 389px) {
+  .button {
+    margin-right: calc(var(--s-2) - 12px);
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}

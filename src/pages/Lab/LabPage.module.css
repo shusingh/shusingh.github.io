@@ -1,0 +1,10 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+.field {
+  width: min(100%, 880px);
+  height: min(86vh, 760px);
+}

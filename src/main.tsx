@@ -1,35 +1,30 @@
-import '@fontsource/newsreader/latin-400.css';
-import '@fontsource/newsreader/latin-400-italic.css';
-import '@fontsource/newsreader/latin-500.css';
-import '@fontsource/newsreader/latin-500-italic.css';
-import '@fontsource/newsreader/latin-600.css';
-import '@fontsource-variable/hanken-grotesk/index.css';
-import '@fontsource-variable/jetbrains-mono/index.css';
+import '@fontsource/zen-old-mincho/latin-400.css';
+import '@fontsource/zen-old-mincho/latin-500.css';
+import '@fontsource/zen-old-mincho/latin-600.css';
+import './styles/fonts.css';
+import '@fontsource/m-plus-1-code/latin-400.css';
+import '@fontsource/m-plus-1-code/latin-500.css';
+import './styles/tokens.css';
+import './styles/base.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ErrorBoundary } from 'react-error-boundary';
 import { BrowserRouter } from 'react-router-dom';
 
-import App from './App';
-import { ErrorFallback } from './components/ErrorFallback/ErrorFallback';
-import './index.css';
+import { App } from './App';
 import { initClarity } from './lib/clarity';
+import { installGrainTexture } from './lib/grain-texture';
 
 const root = document.getElementById('root');
+if (!root) throw new Error('Root element #root was not found.');
 
-if (!root) {
-  throw new Error('Root element #root was not found.');
-}
-
+installGrainTexture();
 initClarity();
 
 createRoot(root).render(
   <StrictMode>
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ErrorBoundary>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>
 );

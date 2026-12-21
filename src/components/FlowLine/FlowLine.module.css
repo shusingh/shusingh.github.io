@@ -1,0 +1,61 @@
+.flow {
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  color: var(--paper-2);
+}
+
+.unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.node {
+  padding: 3px 10px;
+  border: 1px solid var(--line-mid);
+  border-radius: 6px;
+}
+
+.sep {
+  display: inline-flex;
+  color: var(--paper-3);
+}
+
+.large {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.large .line {
+  font-size: var(--fs-small);
+  gap: 10px 10px;
+}
+
+.large .unit {
+  gap: 10px;
+}
+
+.large .node {
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: var(--paper);
+  background: rgba(9, 26, 28, 0.5);
+}
+
+.caption {
+  margin-top: 12px;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+  line-height: 1.55;
+  max-width: 62ch;
+}

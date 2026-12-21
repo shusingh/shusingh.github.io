@@ -1,0 +1,15 @@
+.mark {
+  flex: none;
+  overflow: visible;
+}
+
+/* On hover or focus of the link around it, the grain settles a little into the open book. */
+@media (prefers-reduced-motion: no-preference) {
+  .grain {
+    transition: transform var(--t-mid) var(--ease-out);
+  }
+
+  :global(a):is(:hover, :focus-visible) > .mark .grain {
+    transform: translateY(1.3px);
+  }
+}

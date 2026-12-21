@@ -1,0 +1,366 @@
+/* Shared by case studies, project pages and essays. The way back and the contents sit in the rail; the piece in the main column. */
+
+.top {
+  align-items: start;
+  padding: var(--s-7) 0 var(--s-8);
+  margin-bottom: var(--s-8);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The way back, and Continue reading on a return visit: beside it when there is room, else on the line below. */
+.top > :global(.layout-rail) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+}
+
+.resumeSlot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.resumeSlot:empty {
+  display: none;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--paper);
+}
+
+.header {
+  min-width: 0;
+}
+
+/*
+ * Every part carries a leading dot; the row is shifted left by one dot's width and clipped there, so the dot
+ * that starts a line, including the first, is cut away and no line begins or ends on a separator.
+ */
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-left: -1.2em;
+  margin-bottom: var(--s-4);
+  clip-path: inset(0 0 0 1.2em);
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.eyebrow > *::before {
+  content: '·';
+  display: inline-block;
+  width: 1.2em;
+  text-align: center;
+}
+
+.title {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.lede {
+  margin-top: var(--s-5);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--paper-read);
+  max-width: 60ch;
+}
+
+/* Facts take equal thirds, so a page with two facts lines up with a page with three. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-6);
+  margin: var(--s-7) 0 0;
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-mid);
+}
+
+.factWide {
+  grid-column: span 2;
+}
+
+/* A fact holding a list of chips; it gets two columns once a third would wrap it into a tall stack. */
+@media (max-width: 1180px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  .factWide {
+    grid-column: auto;
+  }
+  .factMany {
+    grid-column: span 2;
+  }
+}
+
+.fact dt {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--paper);
+}
+
+.statNumber {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.3vw, 2.8rem);
+  line-height: 1;
+  color: var(--kin);
+  margin-bottom: 8px;
+}
+
+.statQuiet {
+  font-size: 1.6rem;
+  color: var(--paper);
+}
+
+.statLabel {
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+  line-height: 1.5;
+}
+
+.tech {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tech a,
+.tech span {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  font-size: var(--fs-meta);
+  color: var(--paper-2);
+  text-decoration: none;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.tech a:hover {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--s-6);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-small);
+  color: var(--paper);
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.action:hover {
+  background: var(--wash-strong);
+  border-color: var(--paper);
+}
+
+.actionPrimary {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.actionPrimary:hover {
+  background: #fff7e8;
+}
+
+/* The system sketch from the frontmatter, on a plain panel. */
+.sketch {
+  margin-top: var(--s-6);
+  padding: var(--s-5);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--ground-deep);
+}
+
+.columns {
+  align-items: start;
+}
+
+/* Stretched to the body's height so the sticky contents can travel with the reader. */
+.aside {
+  align-self: stretch;
+}
+
+.tocInline {
+  display: none;
+}
+
+@media (max-width: 1020px) {
+  .top {
+    padding-top: var(--s-6);
+  }
+  .top > :global(.layout-rail) {
+    margin-bottom: var(--s-5);
+  }
+  .aside {
+    display: none;
+  }
+  .tocInline {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .factWide,
+  .factMany {
+    grid-column: auto;
+  }
+  .top {
+    padding-bottom: var(--s-6);
+    margin-bottom: var(--s-6);
+  }
+}
+
+/* Save and reading tools under an entry header (src/features). */
+.entryTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.entryTools:empty {
+  display: none;
+}
+
+/* Focus mode (src/features/reading): one centred column at a reading measure, without the rail. */
+:global(html[data-reading-focus]) :is(.top, .columns) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+:global(html[data-reading-focus]) :is(.top, .columns) > :global(.layout-main) {
+  grid-column: 1 / -1;
+}
+
+:global(html[data-reading-focus]) .top > :global(.layout-rail),
+:global(html[data-reading-focus]) .aside,
+:global(html[data-reading-focus]) .tocInline {
+  display: none;
+}
+
+/* Continue reading stays on offer in focus mode, without the way back beside it. */
+:global(html[data-reading-focus]) .top > :global(.layout-rail):has(> .resumeSlot:not(:empty)) {
+  display: flex;
+  grid-column: 1 / -1;
+}
+
+:global(html[data-reading-focus]) .top .back {
+  display: none;
+}
+
+@media (min-width: 1021px) {
+  :global(html[data-reading-focus]) .top:not(:global(.wide-entry)) > :global(.layout-rail) {
+    margin-bottom: var(--s-4);
+  }
+}
+
+/*
+ * Printed entries: title, metadata and the piece itself in one column. The way back, the contents, the tools,
+ * and the related links and pager after the body are left off the page.
+ */
+@media print {
+  :global(.layout).top,
+  :global(.layout).columns {
+    display: block;
+  }
+  .top {
+    padding: 0 0 12pt;
+    margin-bottom: 16pt;
+    border-bottom: 1px solid var(--line-mid);
+  }
+  .top > :global(.layout-rail),
+  .aside,
+  .tocInline {
+    display: none;
+  }
+  .entryTools {
+    margin-top: 8pt;
+  }
+  .entryTools > :not([data-print-source]) {
+    display: none !important;
+  }
+  .title {
+    max-width: none;
+  }
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12pt;
+    break-inside: avoid;
+  }
+  .factWide {
+    grid-column: span 2;
+  }
+  .factMany {
+    grid-column: auto;
+  }
+  .statNumber {
+    font-size: 18pt;
+  }
+  .tech a,
+  .tech span {
+    padding: 0 6pt 0 0;
+    border: 0;
+    text-decoration: none;
+  }
+  .actions {
+    display: none;
+  }
+  .sketch {
+    padding: 8pt;
+    break-inside: avoid;
+  }
+  .columns :global([data-article-body]) ~ * {
+    display: none;
+  }
+}

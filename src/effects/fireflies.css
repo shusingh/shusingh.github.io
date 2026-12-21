@@ -1,0 +1,19 @@
+#fireflies {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483647;
+  overflow: visible;
+  pointer-events: none;
+}
+#fireflies * {
+  pointer-events: none;
+}
+html[data-fireflies],
+html[data-fireflies] * {
+  cursor: none !important;
+}
+@media print {
+  #fireflies {
+    display: none;
+  }
+}

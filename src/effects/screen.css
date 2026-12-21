@@ -1,0 +1,43 @@
+/* The hero artwork in full screen, or in the fixed in-page view where full screen is unavailable. */
+html[data-pond-open] {
+  overflow: hidden;
+}
+[data-pond][data-expanded],
+[data-pond]:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: radial-gradient(
+    ellipse at center,
+    var(--ground-raised),
+    var(--ground-deep)
+  );
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  touch-action: none;
+}
+[data-pond][data-expanded] > :first-child {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+[data-pond]:not([data-expanded]) .contract,
+[data-expanded] .expand {
+  display: none;
+}
+[data-pond][data-expanded] [data-enlarge] {
+  position: absolute;
+  z-index: 3;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line-mid);
+  background: var(--ground);
+}
+[data-expanded] [data-enlarge]:hover {
+  border-color: var(--paper-2);
+}

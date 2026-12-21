@@ -1,0 +1,343 @@
+/* ---------- Hero: the words on the left, the living form on the right ---------- */
+
+/* --edge uses % (the hero's own width) rather than vw, so the words line up with .container even beside a classic scrollbar. */
+.hero {
+  --hero-inset: var(--s-5);
+  --edge: max(var(--gutter), calc((100% - var(--page-max)) / 2));
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--edge) minmax(340px, 580px) clamp(16px, 3vw, 56px) minmax(0, 1fr) var(--edge);
+  min-height: clamp(640px, calc(100svh - var(--header-h)), 900px);
+  margin-top: calc(-1 * var(--header-h));
+  padding-top: var(--header-h);
+}
+
+.heroText {
+  grid-column: 2;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  /* Share the lower inset with the artwork while keeping both columns centred. */
+  padding: var(--s-7) 0 var(--hero-inset);
+}
+
+.name {
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.role {
+  margin-top: var(--s-5);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.12rem + 0.45vw, 1.55rem);
+  line-height: 1.42;
+  color: var(--paper);
+  max-width: 34ch;
+}
+
+.role strong {
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.intro {
+  margin-top: var(--s-4);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--paper-2);
+  max-width: 50ch;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: var(--s-6);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.primary {
+  background: var(--paper);
+  color: var(--ground);
+}
+
+.primary:hover {
+  background: #fff7e8;
+}
+
+.primary svg {
+  transition: transform var(--t-mid) var(--ease-out);
+}
+
+.primary:hover svg {
+  transform: translateY(2px);
+}
+
+.secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.secondary:hover {
+  border-color: var(--paper);
+  background: var(--wash-strong);
+}
+
+.latest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: var(--s-7);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  max-width: 54ch;
+  font-size: var(--fs-small);
+}
+
+.latestLabel {
+  color: var(--paper-3);
+}
+
+.latestLink {
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.latestLink:hover {
+  color: var(--shu-text);
+}
+
+/* The art fills the space to the right of the words, up to the page edge; its canvas fades out toward the words. */
+.heroArt {
+  grid-column: 3 / 5;
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  display: grid;
+  padding: var(--hero-inset) 0;
+}
+
+.field {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 520px;
+}
+
+.field > :first-child {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 100%);
+}
+
+/* A faint light in the water behind the artwork, the same for every form. */
+.glow {
+  position: absolute;
+  inset: 4% 0 12% 8%;
+  background: radial-gradient(44% 48% at 52% 46%, rgba(156, 195, 196, 0.07), transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- Sections ---------- */
+
+/* Margin, not padding, so a jump to #work lands on the heading rather than on empty space above it. */
+.section {
+  margin-top: clamp(80px, 10vw, 136px);
+}
+
+/* The section's name stays in view in the rail while its entries scroll past. */
+.sectionHead {
+  align-self: start;
+  position: sticky;
+  top: var(--sticky-top);
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-mid);
+}
+
+.sectionHeadCompact {
+  padding-top: var(--s-4);
+}
+
+.sectionTitle {
+  font-size: var(--fs-rail);
+  line-height: 1.15;
+}
+
+.sectionMeta {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--paper-3);
+  max-width: 26ch;
+  text-wrap: balance;
+}
+
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--s-3);
+  padding: 6px 0;
+  font-size: var(--fs-small);
+  color: var(--paper-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.sectionLink svg {
+  transition: transform var(--t-mid) var(--ease-out);
+}
+
+.sectionLink:hover {
+  color: var(--paper);
+}
+
+.sectionLink:hover svg {
+  transform: translateX(4px);
+}
+
+.list {
+  border-bottom: 1px solid var(--line);
+}
+
+.now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-6);
+  margin: 0;
+}
+
+.nowItem {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--s-4);
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--line);
+}
+
+.nowItem dt {
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+  padding-top: 2px;
+}
+
+.nowItem dd {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--paper);
+}
+
+.nowItem :global(.muted) {
+  color: var(--paper-3);
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1080px) {
+  .now {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1020px) {
+  .sectionHead {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-5);
+    row-gap: 6px;
+    align-items: end;
+    margin-bottom: var(--s-5);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .sectionTitle,
+  .sectionMeta {
+    grid-column: 1;
+  }
+  .sectionMeta {
+    max-width: none;
+  }
+  .sectionLink {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
+    grid-template-rows: auto auto;
+    min-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .heroArt {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 0 var(--gutter);
+    height: clamp(300px, 42svh, 420px);
+  }
+  .field {
+    min-height: 0;
+  }
+  .field > :first-child {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .heroText {
+    grid-column: 2;
+    grid-row: 2;
+    padding: var(--s-5) 0 var(--s-6);
+  }
+  .eyebrow {
+    margin-bottom: var(--s-3);
+  }
+  .role {
+    margin-top: var(--s-4);
+    max-width: 34ch;
+  }
+  .latest {
+    margin-top: var(--s-6);
+  }
+}
+
+@media (max-width: 640px) {
+  .sectionHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sectionLink {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    padding: 2px 0;
+  }
+  .nowItem {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

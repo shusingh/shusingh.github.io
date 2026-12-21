@@ -1,0 +1,142 @@
+/* Controls inside the article body: the link mark beside a heading, Copy on code, Expand on figures. */
+
+/*
+ * A heading and its link mark. The wrapper is only as wide as the heading, which keeps room at its end for the
+ * mark, and the mark is centred on the heading's last line at that end: where it sits after a one-line heading,
+ * and beside the end of a wrapped one. The wrapper takes the heading's font size and line height
+ * (src/components/Prose), so `em` here is the heading's own; the heading's margins pass through unchanged.
+ */
+.sectionHeading {
+  position: relative;
+  width: fit-content;
+}
+
+.sectionHeading > :is(h2, h3) {
+  padding-right: calc(28px + 0.3em);
+}
+
+.sectionLink {
+  position: absolute;
+  right: 0;
+  bottom: calc((var(--heading-lh, 1.2) * 1em - 28px) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--paper-3);
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+/* With a fine pointer the mark stays out of the way until the heading is pointed at or the mark is focused. */
+@media (hover: hover) and (pointer: fine) {
+  .sectionLink {
+    opacity: 0;
+  }
+  .sectionHeading:hover > .sectionLink {
+    opacity: 0.75;
+  }
+}
+
+.sectionLink:hover,
+.sectionLink:focus-visible {
+  opacity: 1;
+  color: var(--shu-text);
+}
+
+.copy,
+.expand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: rgba(9, 26, 28, 0.88);
+  font-family: var(--font-text);
+  font-size: var(--fs-meta);
+  line-height: 1;
+  color: var(--paper-2);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.copy:hover,
+.expand:hover {
+  color: var(--paper);
+  border-color: var(--line-strong);
+  background: var(--ground-raised);
+}
+
+.copy[data-state='copied'] {
+  color: var(--kin);
+  border-color: rgba(217, 168, 78, 0.5);
+}
+
+.copy[data-state='selected'] {
+  color: var(--shu-text);
+  border-color: rgba(232, 100, 60, 0.5);
+}
+
+.expand {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.expandCaption {
+  /* Relative, not static, so its touch target below stays on the button. */
+  position: relative;
+  float: right;
+  margin: var(--s-3) 0 var(--s-2) var(--s-4);
+}
+
+/*
+ * An image in a captioned figure carries its own labels in its corners, so its button leaves the image for the
+ * right of the caption line, as a diagram's does.
+ */
+:global(figure):has(> figcaption) .expand:not(.expandCaption) {
+  position: relative;
+  top: auto;
+  right: auto;
+  float: right;
+  margin: 10px 0 var(--s-2) var(--s-4);
+}
+
+/* On touch the buttons keep their drawn size and take a 44px target around it. */
+@media (pointer: coarse) {
+  .copy::after,
+  .expand::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .copy,
+  .expand {
+    border-color: ButtonText;
+  }
+}
+
+@media print {
+  .sectionLink,
+  .copy,
+  .expand {
+    display: none;
+  }
+}

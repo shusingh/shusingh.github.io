@@ -1,0 +1,90 @@
+.header {
+  padding: clamp(48px, 8vw, 104px) 0 var(--s-8);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 0.95rem;
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.date {
+  margin-top: var(--s-2);
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.title {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+}
+
+.lede {
+  margin-top: var(--s-5);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--paper-2);
+  max-width: 56ch;
+}
+
+.list {
+  margin: 0;
+}
+
+/* Each entry is a row of the page grid: its label in the rail, the entry itself in the main column. */
+.entry {
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--line);
+}
+
+.entry dt {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--paper);
+}
+
+.entry dd {
+  margin: 0;
+  font-size: var(--fs-read);
+  line-height: 1.68;
+  color: var(--paper-read);
+  max-width: 60ch;
+}
+
+.entry dd ul {
+  margin: 0;
+  padding-left: 1.1em;
+  display: grid;
+  gap: 6px;
+}
+
+.entry dd li::marker {
+  color: var(--paper-3);
+}
+
+.entry :global(.muted) {
+  color: var(--paper-3);
+}
+
+.footer {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+@media (max-width: 1020px) {
+  .eyebrow {
+    padding-top: 0;
+  }
+  .date {
+    margin: var(--s-1) 0 var(--s-4);
+  }
+  .entry dt {
+    margin-bottom: var(--s-2);
+  }
+}

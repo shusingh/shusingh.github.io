@@ -1,0 +1,275 @@
+/*
+ * Reading tools under an entry header, in the row the Save toggle starts: quiet text actions with an icon, unlike
+ * the bordered tags above them, and one bordered switch for the case study views. Save draws the same action
+ * style in src/features/saved/SaveToggle.module.css.
+ */
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-size: var(--fs-meta);
+  line-height: 1.2;
+  color: var(--paper-2);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.tool > svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    color: var(--paper);
+    background: var(--wash-strong);
+  }
+}
+
+.tool[aria-pressed='true'] {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+
+/* Focus mode and Print: in the row on wide screens, behind More on narrow ones. */
+.more {
+  display: contents;
+}
+
+.moreToggle {
+  display: none;
+}
+
+.moreItems {
+  display: contents;
+}
+
+@media (max-width: 600px) {
+  .moreToggle {
+    display: inline-flex;
+  }
+  .moreToggle > svg {
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .more[data-open] .moreToggle > svg {
+    transform: rotate(180deg);
+  }
+  .moreItems {
+    display: none;
+  }
+  /* Opened, the two actions take the line under Save and More. */
+  .more[data-open] .moreItems {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: var(--s-2);
+  }
+}
+
+/* Overview and Full case study: one pill split in two, the current view filled. */
+.views {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: var(--fs-meta);
+  line-height: 1.2;
+  color: var(--paper-2);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.view:hover {
+  color: var(--paper);
+}
+
+.view[aria-current] {
+  color: var(--paper);
+  background: var(--ground-raised-2);
+  border-color: var(--line-mid);
+}
+
+/* Continue reading, on the line of the way back, and the small control that forgets the saved place. */
+/*
+ * Its negative margins keep a one-line offer within the height of the back link's line with a fine pointer, so
+ * nothing below moves when it appears beside the link.
+ */
+.resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: -6px;
+}
+
+.resumeAction {
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(217, 168, 78, 0.55);
+  background: transparent;
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--paper);
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.resumeAction:hover {
+  border-color: var(--kin);
+}
+
+.resumeAt {
+  color: var(--paper-3);
+}
+
+.resumeDismiss {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper-3);
+  cursor: pointer;
+}
+
+.resumeDismiss:hover {
+  color: var(--paper);
+  background: var(--wash-strong);
+}
+
+.printSource {
+  display: none;
+}
+
+/* The progress line: a hairline of vermilion along the bottom edge of the site header. */
+.progress {
+  position: fixed;
+  top: calc(var(--header-h) - 2px);
+  left: 0;
+  right: 0;
+  z-index: 51;
+  height: 2px;
+  pointer-events: none;
+}
+
+.progressLine {
+  display: block;
+  height: 100%;
+  background: var(--shu);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+}
+
+.progressLine[data-started] {
+  opacity: 0.85;
+}
+
+/* Focus mode's way out, in the site header where its navigation usually sits. */
+.focusExit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 29, 31, 0.94);
+  font-size: var(--fs-small);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.focusExit:hover {
+  background: var(--ground-raised-2);
+}
+
+@media (max-width: 480px) {
+  .focusExitMore {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .tool,
+  .focusExit {
+    min-height: 44px;
+  }
+  .view {
+    min-height: 38px;
+  }
+  .resumeAction {
+    min-height: 44px;
+  }
+  .resumeDismiss {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/*
+ * Focus mode: the site header keeps only the way home, and the art beside the title steps aside.
+ * The page's own columns are set in src/styles/article.module.css.
+ */
+:global(html[data-reading-focus] #root > header > .container > :not(:first-child, [data-focus-exit])) {
+  display: none !important;
+}
+
+:global(html[data-reading-focus] .miniature) {
+  display: none;
+}
+
+:global(html[data-reading-focus] .entry-intro) {
+  display: block;
+}
+
+@media (forced-colors: active) {
+  .view[aria-current],
+  .tool[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+  .progressLine {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .progress,
+  .focusExit {
+    display: none;
+  }
+  .printSource {
+    display: block;
+    font-size: 9pt;
+    color: var(--paper-3);
+  }
+}

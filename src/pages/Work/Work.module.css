@@ -1,0 +1,68 @@
+/* The rail text starts where the first row's text starts, under the same rule. */
+.rail {
+  align-self: start;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line-mid);
+}
+
+.count {
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.tools {
+  margin-bottom: var(--s-7);
+}
+
+.toolsMain {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.clear {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: none;
+  color: var(--paper-2);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.none {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-6) 0;
+  border-top: 1px solid var(--line-mid);
+  color: var(--paper-2);
+}
+
+.list {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Above the list, the count and then Clear filters, on one row where they fit. */
+@media (max-width: 1020px) {
+  .rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    min-height: calc(32px + var(--s-3));
+    padding: 0 0 var(--s-3);
+    border-top: 0;
+  }
+}
+
+/* With a domain chosen: the way to the same topic across the whole site. */
+.explore {
+  font-size: var(--fs-small);
+}

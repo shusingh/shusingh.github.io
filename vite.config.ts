@@ -1,61 +1,103 @@
-import { execSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import mdx from '@mdx-js/rollup';
 import react from '@vitejs/plugin-react';
-import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
-import { defineConfig } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
+import { defineConfig } from 'vitest/config';
 
-// The /now date tracks the last commit (or pending edit) of the page's content,
-// so it can never claim to be fresher than the content actually is.
+import { headings, plainText, slugOf } from './src/catalog/extract';
+import { rehypeShortParagraphs } from './src/lib/rehype-short-paragraphs';
+
+// The Now page's date is the month its words were last revised, written beside them in
+// src/content/pages/now.tsx (`updated: 'YYYY-MM'`), so moving or rebasing the file cannot change it.
 function nowDate(): string {
-  const file = 'src/pages/NowPage.tsx';
-  let year: number;
-  let month: number;
-  try {
-    const dirty = execSync(`git status --porcelain -- ${file}`).toString().trim() !== '';
-    if (dirty) {
-      const today = new Date();
-      year = today.getFullYear();
-      month = today.getMonth();
-    } else {
-      const iso = execSync(`git log -1 --format=%cs -- ${file}`).toString().trim();
-      const [y, m] = iso.split('-').map(Number);
-      year = y;
-      month = m - 1;
-    }
-  } catch {
-    const today = new Date();
-    year = today.getFullYear();
-    month = today.getMonth();
-  }
-  const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long' });
-  return `${monthName} ${year} · Seattle`;
+  const source = readFileSync('src/content/pages/now.tsx', 'utf8');
+  const match = /updated:\s*'(\d{4})-(\d{2})'/.exec(source);
+  if (!match) throw new Error("src/content/pages/now.tsx needs updated: 'YYYY-MM'");
+  const monthName = new Date(Number(match[1]), Number(match[2]) - 1, 1).toLocaleDateString('en-US', { month: 'long' });
+  return `${monthName} ${match[1]} · Seattle`;
 }
 
-// https://vite.dev/config/
+/*
+ * Raw <img> and <a> tags written inside the MDX are renamed to MdxImg and MdxA, so they go through the
+ * same components as markdown images and links (src/components/Prose): root paths resolve against the
+ * build's base, animated GIFs respect reduced motion, and new-tab links say so to screen readers.
+ */
+type Node = { type?: string; name?: string | null; children?: Node[] };
+function remarkRouteJsx() {
+  const rename: Record<string, string> = { img: 'MdxImg', a: 'MdxA' };
+  return (tree: Node) => {
+    const walk = (node: Node) => {
+      if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name && rename[node.name]) {
+        node.name = rename[node.name];
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+/**
+ * Two virtual modules read from the MDX on disk at build time, keyed "section:slug":
+ * `virtual:content-text`, the plain text of every case study, project and essay (search and filters), and
+ * `virtual:content-headings`, each article's headings with the ids rehype-slug gives them (search, section links).
+ */
+function contentIndex() {
+  const modules: Record<string, (raw: string) => unknown> = {
+    'virtual:content-text': plainText,
+    'virtual:content-headings': headings,
+  };
+  return {
+    name: 'content-index',
+    resolveId(source: string) {
+      return source in modules ? '\0' + source : null;
+    },
+    load(this: { addWatchFile(f: string): void }, loaded: string) {
+      const extract = loaded.startsWith('\0') ? modules[loaded.slice(1)] : undefined;
+      if (!extract) return null;
+      const out: Record<string, unknown> = {};
+      for (const section of ['work', 'projects', 'writing']) {
+        const dir = path.resolve(__dirname, 'content', section);
+        for (const f of readdirSync(dir).filter((x) => x.endsWith('.mdx'))) {
+          const file = path.join(dir, f);
+          this.addWatchFile(file);
+          const raw = readFileSync(file, 'utf8');
+          const slug = slugOf(raw);
+          if (slug) out[`${section}:${slug}`] = extract(raw);
+        }
+      }
+      return `export default ${JSON.stringify(out)};`;
+    },
+  };
+}
+
 export default defineConfig({
+  test: {
+    include: ['src/**/__tests__/*.test.ts'],
+  },
   base: '/',
   define: {
     __NOW_DATE__: JSON.stringify(nowDate()),
   },
+  resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
+  server: { host: '127.0.0.1', port: 46320, strictPort: true },
+  preview: { host: '127.0.0.1', port: 46321, strictPort: true },
   build: {
+    chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
-        manualChunks(id) {
+        manualChunks(id: string) {
           const normalizedId = id.replace(/\\/g, '/');
-
+          if (normalizedId.includes('node_modules/three')) return 'three';
           if (normalizedId.includes('/content/writing/')) return 'content-writing';
-          if (normalizedId.includes('/content/work/')) return 'content-work';
           if (normalizedId.includes('/content/projects/')) return 'content-projects';
-
-          if (normalizedId.includes('/node_modules/react')) return 'react-vendor';
-          if (normalizedId.includes('/node_modules/@mdx-js/')) return 'mdx-vendor';
-          if (normalizedId.includes('/node_modules/')) return 'vendor';
+          if (normalizedId.includes('/content/work/')) return 'content-work';
+          if (normalizedId.includes('node_modules/react') || normalizedId.includes('node_modules/scheduler')) return 'react';
+          return undefined;
         },
       },
     },
@@ -65,18 +107,11 @@ export default defineConfig({
       enforce: 'pre',
       ...mdx({
         providerImportSource: '@mdx-js/react',
-        remarkPlugins: [
-          remarkGfm,
-          remarkFrontmatter,
-          [remarkMdxFrontmatter, { name: 'frontmatter' }],
-        ],
-        rehypePlugins: [
-          rehypeSlug,
-          [rehypeAutolinkHeadings, { behavior: 'wrap' }],
-        ],
+        remarkPlugins: [remarkGfm, remarkFrontmatter, [remarkMdxFrontmatter, { name: 'frontmatter' }], remarkRouteJsx],
+        rehypePlugins: [rehypeSlug, rehypeShortParagraphs],
       }),
     },
     react({ include: /\.(mdx|jsx|tsx)$/ }),
-    tsconfigPaths(),
+    contentIndex(),
   ],
 });

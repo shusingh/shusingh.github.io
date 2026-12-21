@@ -1,0 +1,13 @@
+.box {
+  padding-top: clamp(80px, 12vw, 160px);
+  padding-bottom: var(--s-8);
+}
+
+.title {
+  font-size: var(--fs-h2);
+}
+
+.body {
+  margin: var(--s-4) 0 var(--s-5);
+  color: var(--paper-2);
+}

@@ -1,0 +1,87 @@
+/*
+ * The save control under an entry header, in the quiet action style of the reading tools beside it
+ * (src/features/reading/ReadingTools.module.css): no border until the entry is saved, then an outline and a gold mark.
+ */
+
+/* The toggle joins the tools row directly; its note takes a line of its own at the end of the row. */
+.save {
+  display: contents;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-2);
+  font-size: var(--fs-meta);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    color: var(--paper);
+    background: var(--wash-strong);
+  }
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.toggle[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.toggle[aria-pressed='true'] .icon {
+  fill: var(--kin);
+  stroke: var(--kin);
+}
+
+/* Shown once saved when this browser keeps saved items only for the tab or the page. */
+.note {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  color: var(--paper-3);
+}
+
+@media (pointer: coarse) {
+  .toggle {
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .save {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .toggle[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+  .toggle[aria-pressed='true'] .icon {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+}

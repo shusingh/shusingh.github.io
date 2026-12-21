@@ -1,0 +1,118 @@
+/* The quick read: labelled points in the reading column, then the ways into the full article. */
+.overview {
+  max-width: var(--measure);
+  font-size: var(--fs-read);
+  line-height: 1.72;
+  color: var(--paper-read);
+}
+
+.title {
+  font-size: clamp(1.45rem, 1.25rem + 0.7vw, 1.85rem);
+  line-height: 1.2;
+  margin: 0 0 var(--s-5);
+}
+
+.points {
+  margin: 0;
+  display: grid;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--s-2) var(--s-5);
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.point:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.aspect {
+  padding-top: 0.2em;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.jumps {
+  margin-top: var(--s-7);
+}
+
+.jumpsTitle {
+  font-family: var(--font-text);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--paper-3);
+  margin-bottom: var(--s-3);
+}
+
+.jumpList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 0;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--shu);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  transition: color var(--t-fast) var(--ease), text-decoration-thickness var(--t-fast) var(--ease);
+}
+
+.jump:hover {
+  color: var(--shu-text);
+  text-decoration-thickness: 2px;
+}
+
+.readFull {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: var(--s-6);
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--paper);
+  background: var(--paper);
+  color: var(--ground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.readFull:hover {
+  background: #fff7e8;
+}
+
+@media (max-width: 640px) {
+  .point {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+@media print {
+  .jumps,
+  .readFull {
+    display: none;
+  }
+  .point {
+    break-inside: avoid;
+  }
+}

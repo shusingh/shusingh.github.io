@@ -1,108 +1,27 @@
-.skipLink {
-  position: fixed;
-  top: -100px;
-  left: 16px;
-  z-index: 1000;
-  padding: 10px 14px;
-  background: var(--text-primary);
-  color: var(--bg);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-decoration: none;
-  transition: top 0.2s ease;
-}
-
-.skipLink:focus {
-  top: 16px;
-}
-
 .main {
-  position: relative;
-  z-index: 2;
-  padding-top: var(--nav-height);
-  /* fill-mode backwards, NOT both: a filled transform animation would leave
-     main as a permanent containing block, breaking position: fixed children. */
-  animation: pageEnter 0.28s ease backwards;
+  display: block;
+  padding-top: var(--header-h);
+  outline: none;
 }
 
-/* ---- Kentō cursor: registration marks + fine ink dot ---- */
-
-.corner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 11px;
-  height: 11px;
-  z-index: 1000;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: multiply;
-  will-change: transform;
-  transition: opacity 0.25s ease;
+@media print {
+  .main {
+    padding-top: 0;
+  }
 }
 
-.corner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 0 solid color-mix(in srgb, var(--sumi) 80%, transparent);
-  transition: border-color 0.2s ease;
+.page {
+  animation: page-in 420ms var(--ease-out) both;
 }
 
-.cornerNw::before {
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-}
-
-.cornerNe::before {
-  border-top-width: 1.5px;
-  border-right-width: 1.5px;
-}
-
-.cornerSw::before {
-  border-bottom-width: 1.5px;
-  border-left-width: 1.5px;
-}
-
-.cornerSe::before {
-  border-bottom-width: 1.5px;
-  border-right-width: 1.5px;
-}
-
-.cornerHot::before {
-  border-color: var(--accent);
-}
-
-.cursorDot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 3.5px;
-  height: 3.5px;
-  border-radius: 999px;
-  background: var(--sumi);
-  z-index: 1000;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: multiply;
-  will-change: transform;
-  transition: opacity 0.2s ease;
-}
-
-@keyframes pageEnter {
+@keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(8px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .main {
-    animation: none;
-  }
+/* While the hero artwork fills the screen, the page behind it stays still. */
+:global(html[data-pond-open]) .page {
+  animation: none;
 }

@@ -1,0 +1,175 @@
+/* A size container, like the case study rows: the picture folds under the words when the row is narrow. */
+.row {
+  --wash-x: min(var(--s-5), var(--gutter) / 2);
+  position: relative;
+  container-type: inline-size;
+  padding: var(--s-6) 0;
+  border-top: 1px solid var(--line);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  gap: var(--s-6);
+}
+
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 14px;
+  background: var(--wash);
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+  pointer-events: none;
+}
+
+.row:hover::before,
+.row:focus-within::before {
+  opacity: 1;
+}
+
+.main {
+  min-width: 0;
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.meta {
+  font-size: var(--fs-small);
+  color: var(--paper-3);
+}
+
+.title {
+  font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+  line-height: 1.25;
+  max-width: 34ch;
+}
+
+.link {
+  color: var(--paper);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+/* The whole row is the link's target; its focus ring takes the wash's shape. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--wash-x));
+  border-radius: 14px;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.row:hover .link {
+  color: var(--shu-text);
+}
+
+.description {
+  font-size: var(--fs-body);
+  line-height: 1.62;
+  color: var(--paper-2);
+  max-width: 60ch;
+}
+
+.note {
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--paper-3);
+  max-width: 64ch;
+}
+
+.note mark {
+  background: rgba(217, 168, 78, 0.22);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.topics {
+  margin-top: var(--s-1);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--paper-3);
+}
+
+/* A screenshot sits in a dim mat and comes up to full light when the row is hovered or focused. */
+.mat {
+  align-self: start;
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--ground-deep);
+}
+
+.mat img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+  filter: saturate(0.78) brightness(0.8);
+  transition: filter var(--t-mid) var(--ease);
+}
+
+.row:hover .mat img,
+.row:focus-within .mat img {
+  filter: none;
+}
+
+.stat {
+  align-self: start;
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.statNumber {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+  line-height: 1;
+  color: var(--kin);
+  font-variant-numeric: lining-nums;
+}
+
+.statQuiet {
+  font-size: 1.5rem;
+  color: var(--paper);
+}
+
+.statLabel {
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--paper-2);
+  max-width: 28ch;
+  text-wrap: pretty;
+}
+
+@container (max-width: 760px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .mat {
+    max-width: 440px;
+  }
+}
+
+/* On a phone the picture leads the row, the way one reads a printed page. */
+@media (max-width: 760px) {
+  .row {
+    padding: var(--s-5) 0 var(--s-6);
+  }
+  .mat {
+    order: -1;
+  }
+}
