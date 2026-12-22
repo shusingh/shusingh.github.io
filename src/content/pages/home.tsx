@@ -7,8 +7,8 @@ export const HOME = {
   ),
   intro: (
     <>
-      My work cut monthly ticket escalations from <strong>about 50 to 5</strong> and reduced control launch times from{' '}
-      <strong>20+ weeks to under 2 days</strong>.
+      I work across the stack, from backend services and data pipelines on AWS to the frontends people use every day. Lately
+      most of that is retrieval, evaluation and guardrails for LLM systems.
     </>
   ),
   now: [
