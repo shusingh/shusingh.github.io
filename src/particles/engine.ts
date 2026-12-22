@@ -921,7 +921,7 @@ export class GrainField {
 
   /** Reduced motion: change form in place, with no travel. */
   private swapNow(to: number) {
-    // The sound layer (src/audio/pond.ts) listens on the stage for a morph to chime.
+    // Announces a change of form on the stage, for anything that wants to follow it.
     this.mount.dispatchEvent(new Event('morph'));
     this.index = to;
     this.labelIndex = to;

@@ -1,7 +1,6 @@
 import type { FormDef } from '../types';
-import { ginkgo } from './ginkgo';
-import { heron } from './heron';
-import { koi } from './koi';
+import { trefoil } from './trefoil';
+import { crane } from './crane';
+import { penrose } from './penrose';
 
-/** The hero's forms, in the order they appear. */
-export const FORMS: FormDef[] = [koi, heron, ginkgo];
+export const FORMS: FormDef[] = [trefoil, crane, penrose];

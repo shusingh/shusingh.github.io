@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { bindSound } from '@/audio/pond';
+import { bindSound } from '@/audio/music';
 import { bindScreen } from '@/effects/screen';
 import type { FieldState, GrainField } from '@/particles/engine';
 import type { FormDef } from '@/particles/types';
@@ -148,7 +148,7 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
               <path className="contract" d="M4 4L16 16M16 4L4 16" />
             </svg>
           </button>
-          {/* Music is opt-in: off on a fresh visit, and the audio only starts on a gesture (src/audio/pond.ts). */}
+          {/* Music is opt-in: off on a fresh visit, and the audio only starts on a gesture (src/audio/music.ts). */}
           <button className={styles.button} type="button" ref={bindSound} aria-label={S.sound} aria-pressed={false}>
             <svg viewBox="0 0 20 20" width={20} height={20} className={styles.icon} aria-hidden="true">
               <path d="M2 8H5L10 4V16L5 12H2Z" />

@@ -1,0 +1,17 @@
+Tidal Light
+Audio source and licence for the portfolio mock
+
+Source
+This 72-second instrumental was generated for Shubham Singh’s portfolio in v3 and reused unchanged in v4 and v5. The composition and synthesis are in score.cjs. The program creates the sound from oscillators, envelopes, delay and reverberation. It uses no third-party samples, recordings, sound libraries or stock tracks.
+
+Terms of use
+This is original generated material supplied to you for your own use. You may use, copy, edit, publish, distribute and reuse the track and its source in personal and commercial projects, including your live website. No attribution, royalty or additional fee is requested. No third-party audio licence applies. No public licence has been selected on your behalf.
+
+Files
+music.mp3 is the stereo master embedded in the mock.
+events.json contains melody cues in seconds, with note velocity and MIDI pitch.
+score.cjs generates the samples and cues. render.sh encodes the samples as MP3.
+music.ts connects the track to the sound control.
+
+Reproduction
+Run “sh render.sh” in a working copy of this folder with Node.js and FFmpeg including libmp3lame installed. The script regenerates music.mp3 and events.json. Encoder versions can affect the resulting bytes. The supplied master uses 44.1 kHz stereo at 160 kbit/s.

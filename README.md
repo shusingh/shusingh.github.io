@@ -1,6 +1,6 @@
 # Shubham Singh
 
-Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond of grains of light with a koi, a heron and a ginkgo leaf in the hero. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Three.js, deployed to GitHub Pages.
+Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond of grains of light, with a trefoil knot, an origami crane and a Penrose triangle in the hero. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Three.js, deployed to GitHub Pages.
 
 ## Commands
 
