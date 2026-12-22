@@ -1,4 +1,4 @@
-var Vt=Object.defineProperty;var Ut=(p,t,s)=>t in p?Vt(p,t,{enumerable:!0,configurable:!0,writable:!0,value:s}):p[t]=s;var r=(p,t,s)=>Ut(p,typeof t!="symbol"?t+"":t,s);import{M as A,F as nt,G as qt,I as wt,J as q,L as Ot}from"./index-DQU2_chG.js";import{S as _t,P as Nt,W as Gt,a as Ht,C as Wt,O as Qt,b as jt,B as Kt,c as Yt,d as $t,D as Xt}from"./three-BMH4t-TA.js";import"./react-gPLlpq6m.js";import"./content-writing-ijGG4BB-.js";import"./content-projects-Tp9iplu9.js";import"./content-work-1rTq0Gvu.js";const Jt=`
+var Vt=Object.defineProperty;var Ut=(p,t,s)=>t in p?Vt(p,t,{enumerable:!0,configurable:!0,writable:!0,value:s}):p[t]=s;var r=(p,t,s)=>Ut(p,typeof t!="symbol"?t+"":t,s);import{M as A,F as nt,G as qt,I as wt,J as q,L as Ot}from"./index-DzsBX-kI.js";import{S as _t,P as Nt,W as Gt,a as Ht,C as Wt,O as Qt,b as jt,B as Kt,c as Yt,d as $t,D as Xt}from"./three-BMH4t-TA.js";import"./react-gPLlpq6m.js";import"./content-writing-ijGG4BB-.js";import"./content-projects-Tp9iplu9.js";import"./content-work-1rTq0Gvu.js";const Jt=`
 attribute vec3 aColorA;
 attribute vec3 aColorB;
 attribute float aSizeA;
