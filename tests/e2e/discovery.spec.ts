@@ -159,6 +159,7 @@ test.describe('case study search and filtering', () => {
   test('with no results the chips stay in the keyboard order, inert, and the phone row passes axe', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/work?q=zzqx');
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
     const chip = page.getByRole('group', { name: 'Domain' }).getByRole('button', { name: /Agentic AI/ });
     await expect(chip).toHaveAttribute('aria-disabled', 'true');
     await chip.focus();
@@ -245,7 +246,9 @@ test.describe('case study search and filtering', () => {
     test('each chip takes taps across 44 px of height', async ({ page }) => {
       await page.goto('/work');
       test.skip(!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)), 'This browser does not report a coarse pointer for touch emulation.');
+      await page.getByRole('button', { name: 'Filters', exact: true }).tap();
       const chip = page.getByRole('group', { name: 'Order' }).getByRole('button', { name: 'Oldest' });
+      await chip.scrollIntoViewIfNeeded();
       const b = (await chip.boundingBox())!;
       for (const y of [b.y - 4.5, b.y + b.height + 4.5]) {
         const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent, [b.x + b.width / 2, y]);
@@ -320,7 +323,8 @@ test.describe('the way back to a filtered list', () => {
     const box = page.getByRole('searchbox', { name: 'Search case studies' });
     await box.tap();
     await box.pressSequentially('pyspark');
-    // A filter tapped straight after typing keeps both.
+    // Open the mobile filter panel before choosing the sort order.
+    await page.getByRole('button', { name: 'Filters', exact: true }).tap();
     await page.getByRole('group', { name: 'Order' }).getByRole('button', { name: 'Oldest' }).tap();
     await expect(page).toHaveURL(/\/work\?q=pyspark&sort=oldest$/);
     await expect(box).toHaveValue('pyspark');

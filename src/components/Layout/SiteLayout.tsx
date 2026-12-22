@@ -30,7 +30,7 @@ function loadPositions(): Map<string, number> {
 }
 
 const positions = loadPositions();
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (typeof history !== 'undefined' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 let pendingWrite = 0;
 function writePositions() {
@@ -46,7 +46,7 @@ function persistPositions() {
   if (!pendingWrite) pendingWrite = window.setTimeout(writePositions, 400);
 }
 // A reload or a link to another site within the write delay still keeps the latest position.
-window.addEventListener('pagehide', () => pendingWrite && writePositions());
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => pendingWrite && writePositions());
 
 function decode(hash: string): string {
   try {

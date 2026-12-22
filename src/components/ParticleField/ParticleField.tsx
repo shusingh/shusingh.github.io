@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useReducedMotion } from '@/lib/useReducedMotion';
 import { bindSound } from '@/audio/music';
 import { bindScreen } from '@/effects/screen';
 import type { FieldState, GrainField } from '@/particles/engine';
@@ -20,18 +21,6 @@ interface ParticleFieldProps {
   forceReduced?: boolean;
   holdSeconds?: number;
   onFormChange?: (index: number) => void;
-}
-
-function useReducedMotion(force?: boolean): boolean {
-  const [reduced, setReduced] = useState(() => force || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    if (force) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [force]);
-  return reduced;
 }
 
 function Icon({ name }: { name: 'prev' | 'next' | 'pause' | 'play' }) {
@@ -61,7 +50,7 @@ function inspectable() {
 export function ParticleField({ forms, className, startIndex, skipIntro, keepQuality, forceCanvas, forceReduced, holdSeconds, onFormChange }: ParticleFieldProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<GrainField | null>(null);
-  const reduced = useReducedMotion(forceReduced);
+  const reduced = useReducedMotion() || forceReduced === true;
   const [state, setState] = useState<FieldState | null>(null);
   const [failed, setFailed] = useState(false);
   const [announcement, setAnnouncement] = useState('');

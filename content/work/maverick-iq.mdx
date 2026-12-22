@@ -2,7 +2,7 @@
 title: 'ComplianceIQ: an agentic AI platform for compliance'
 slug: maverick-iq
 eyebrow: Amazon · Architect & Tech Lead
-description: A citation-grounded agent on Bedrock that answers compliance questions and now acts on them, with hybrid BM25 plus kNN retrieval, a fail-closed grounding policy, a release-gating eval harness, and audited MCP tool calls behind human approval.
+description: I led three engineers building a compliance assistant for five teams. It cites the source of each answer and asks for approval before making a change.
 date: 2026-09-27
 tech:
   - Strands Agents SDK
@@ -42,7 +42,7 @@ The naive fix is "build a chatbot." That fix has a perfect failure rate in regul
 
 Three failure modes show up immediately:
 
-**Hallucinated citations.** An LLM asked about a regulation will happily invent one. It can produce confident output that cites GDPR Article 17(3) when no such subsection exists, or attribute a clause to the wrong jurisdiction entirely. In a regulated domain this is not a quirk. It is a liability. Compliance teams cannot trust a system that produces plausible wrong answers, even occasionally.
+**Hallucinated citations.** A model can invent a provision or cite a real one that applies in another jurisdiction. A reviewer needs to see the passage that supports each claim and check that it applies to the question.
 
 **No provenance.** Even when the model is right, a plain LLM response is unauditable. A user gets an answer, but nobody can show which paragraph of which regulation the answer is grounded in. For compliance work, an answer without provenance is worth very little. The user has to verify it manually anyway, which defeats the purpose.
 
@@ -89,7 +89,7 @@ The architectural effect: hallucinations are structurally inhibited, not merely 
 
 ### A fail-closed grounding policy
 
-The schema makes an unsupported claim impossible to render. The grounding policy makes it unlikely to be generated in the first place. Every answer passes through **Bedrock Guardrails** contextual grounding and **Automated Reasoning checks** before it reaches the user, and the policy is fail-closed: if a claim cannot be shown to follow from the retrieved evidence, the system declines rather than returning it.
+The schema requires a reference for each claim. A separate check tests whether the cited passage supports the claim. Every answer passes through **Bedrock Guardrails** contextual grounding and **Automated Reasoning checks** before it reaches the user, and the policy is fail-closed: if a claim cannot be shown to follow from the retrieved evidence, the system declines rather than returning it.
 
 Measured against the same question set, the base model produced unsupported claims in roughly **45%** of answers. With the grounding policy in place, the suite detects **none**. The cost is a higher refusal rate on genuinely ambiguous questions, which is the right trade in a domain where a confident wrong answer is a liability.
 

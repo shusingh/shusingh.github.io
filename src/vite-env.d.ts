@@ -27,3 +27,8 @@ declare module 'virtual:content-headings' {
   const headings: Record<string, Heading[]>;
   export default headings;
 }
+
+declare module 'virtual:frontmatter' {
+  const metadata: Record<string, unknown>;
+  export default metadata;
+}

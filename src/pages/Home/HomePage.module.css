@@ -108,7 +108,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  margin-top: var(--s-7);
+  margin-top: var(--s-5);
   padding-top: var(--s-4);
   border-top: 1px solid var(--line);
   max-width: 54ch;
@@ -300,7 +300,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
     padding: 0 var(--gutter);
-    height: clamp(300px, 42svh, 420px);
+    height: clamp(170px, 30svh, 310px);
   }
   .field {
     min-height: 0;
@@ -339,5 +339,106 @@
   .nowItem {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  font-size: var(--fs-small);
+}
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  max-width: 510px;
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.outcomes a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--paper-2);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.outcomes span {
+  color: var(--kin);
+  font: 500 clamp(1.65rem, 2.2vw, 2rem) / 1.1 var(--font-display);
+}
+.outcomes a:hover {
+  color: var(--shu-text);
+}
+@media (max-width: 860px) {
+  .heroText {
+    padding-top: var(--s-3);
+  }
+  .role {
+    margin-top: 10px;
+    font-size: 1.125rem;
+  }
+  .intro {
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .ctas {
+    margin-top: 18px;
+    gap: 4px 10px;
+  }
+  .outcomes {
+    margin-top: 14px;
+    padding-top: 16px;
+  }
+  .primary,
+  .secondary {
+    padding-inline: 16px;
+  }
+  .section {
+    margin-top: var(--s-7);
+  }
+}
+@media (max-width: 440px) {
+  .primary,
+  .secondary {
+    padding-inline: 12px;
+    font-size: var(--fs-meta);
+  }
+  .contact {
+    padding: 0;
+  }
+  .outcomes {
+    column-gap: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .name {
+    font-size: 2.35rem;
+  }
+  .primary,
+  .secondary {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .ctas {
+    column-gap: 6px;
+  }
+  .heroArt {
+    height: clamp(134px, 26svh, 240px);
+  }
+}
+
+@media (scripting: none) {
+  .hero {
+    min-height: 0;
+  }
+  .heroText {
+    grid-column: 2 / -2;
   }
 }

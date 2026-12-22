@@ -1,4 +1,5 @@
-import { bodyText, catalog, topicList, type CatalogEntry } from '@/catalog/catalog';
+import { bodyText } from '@/catalog/bodyText';
+import { catalog, topicList, type CatalogEntry } from '@/catalog/catalog';
 import type { Topic } from '@/data/types';
 import { matches, terms } from '@/lib/search';
 

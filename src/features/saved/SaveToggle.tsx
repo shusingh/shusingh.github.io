@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 
 import type { EntryId } from '@/catalog/catalog';
 import { useStore } from '@/lib/storage';
@@ -18,7 +18,8 @@ import { useRecordVisit } from './useRecordVisit';
 export function SaveToggle({ id }: { id: EntryId }) {
   useRecordVisit(id);
   const saved = isSaved(useStore(savedStore), id);
-  const persistence = savedStore.persistence();
+  // The static page cannot know which storage a visitor permits.
+  const persistence = useSyncExternalStore(savedStore.subscribe, savedStore.persistence, () => 'local' as const);
   const noteId = useId();
   const lasting = persistence === 'local';
   return (

@@ -7,6 +7,8 @@ export const SEARCH_STRINGS = {
   fieldNarrow: 'Search everything',
   close: 'Close',
   closeHint: 'Esc',
+  loading: 'Loading search…',
+  unavailable: 'Search could not load. Reopen search to try again or browse below.',
   resultsLabel: 'Results',
   resultsFor: (n: number, q: string) => `${n === 1 ? '1 result' : `${n} results`} for “${q}”`,
   groupCount: (n: number) => (n === 1 ? '1 result' : `${n} results`),

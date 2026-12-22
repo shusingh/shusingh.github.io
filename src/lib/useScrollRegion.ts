@@ -27,6 +27,8 @@ export function useScrollRegion<T extends HTMLElement>(label: string | ((el: T) 
       setScrolls(next);
     };
     check();
+    // A font swap can change the scroll width without resizing the region itself.
+    void document.fonts?.ready.then(() => { if (el.isConnected) check(); });
     const observer = new ResizeObserver(check);
     observer.observe(el);
     if (el.firstElementChild) observer.observe(el.firstElementChild);

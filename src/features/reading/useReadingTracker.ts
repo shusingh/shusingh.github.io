@@ -67,7 +67,8 @@ export function useReadingTracker({ id, anchor, bar, record, view, onProgress }:
 
   useEffect(() => {
     const body = articleBody(anchor.current);
-    const line = bar.current;
+    // The progress bar mounts in a portal after the static page has hydrated.
+    let line = bar.current;
     if (!body) return;
     const article = body.closest('article') ?? body;
     const started = performance.now();
@@ -91,6 +92,7 @@ export function useReadingTracker({ id, anchor, bar, record, view, onProgress }:
       // Leaving the page: the body is already gone, and the last reading stands.
       if (!body.isConnected) return;
       progress = readingProgress(window.scrollY, window.innerHeight, offset, geometry.box);
+      line = bar.current;
       if (line) {
         line.style.transform = `scaleX(${progress})`;
         line.toggleAttribute('data-started', progress > 0);
@@ -120,6 +122,12 @@ export function useReadingTracker({ id, anchor, bar, record, view, onProgress }:
       schedule();
     };
 
+    // ResizeObserver misses the entrance transform, which shifts every heading by up to 8px.
+    const page = body.closest('main > div');
+    const onEntrance = (event: Event) => {
+      if (event.target === page) remeasure();
+    };
+    page?.addEventListener('animationend', onEntrance);
     const resize = new ResizeObserver(remeasure);
     resize.observe(body);
     if (article !== body) resize.observe(article);
@@ -139,6 +147,7 @@ export function useReadingTracker({ id, anchor, bar, record, view, onProgress }:
       save();
       cancelAnimationFrame(frame);
       resize.disconnect();
+      page?.removeEventListener('animationend', onEntrance);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', remeasure);
       window.removeEventListener('pagehide', save);

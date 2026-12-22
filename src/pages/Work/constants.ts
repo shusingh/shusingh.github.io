@@ -3,7 +3,7 @@ export const WORK_STRINGS = {
   title: 'Case studies',
   pageTitle: 'Work',
   metaDescription: 'Selected production case studies in agentic AI, distributed orchestration, and platform design at Amazon.',
-  lede: 'Selected production work across agentic AI, distributed orchestration, and platform design. Each case study walks through the problem, the approach, and the metrics it moved.',
+  lede: 'How I built and tested AI systems, workflows and data pipelines at Amazon.',
   search: 'Search case studies',
   placeholder: 'Search case studies',
   exploreTopic: (topic: string) => `${topic}: case studies, projects and essays`,

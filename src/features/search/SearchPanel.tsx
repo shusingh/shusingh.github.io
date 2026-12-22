@@ -1,4 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 
 import { KIND_LABEL, topicList } from '@/catalog/catalog';
 import { useStore } from '@/lib/storage';
@@ -6,10 +16,9 @@ import { positionsStore, savedStore, searchesStore } from '@/lib/visitor';
 
 import { SEARCH_STRINGS as S } from './constants';
 import { continueReading } from './destinations';
-import { groupResults, queryTerms, search, type Segment } from './engine';
+import { groupResults, queryTerms, search, type SearchIndex, type Segment } from './engine';
 import { withRecent } from './recent';
 import styles from './SearchPanel.module.css';
-import { siteIndex } from './siteIndex';
 
 interface SearchPanelProps {
   titleId: string;
@@ -19,11 +28,7 @@ interface SearchPanelProps {
 
 /** Text with its hits inside <mark>; React escapes every segment, so content never becomes markup. */
 function Marked({ segments }: { segments: Segment[] }) {
-  return (
-    <>
-      {segments.map((s, i) => (s.hit ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}
-    </>
-  );
+  return <>{segments.map((s, i) => (s.hit ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}</>;
 }
 
 const narrowScreen = typeof window === 'undefined' ? null : window.matchMedia('(max-width: 359px)');
@@ -35,7 +40,11 @@ const onNarrowChange = (onChange: () => void) => {
 
 /** True below 360 px wide, following the window as it resizes. */
 function useNarrowScreen() {
-  return useSyncExternalStore(onNarrowChange, () => narrowScreen?.matches ?? false, () => false);
+  return useSyncExternalStore(
+    onNarrowChange,
+    () => narrowScreen?.matches ?? false,
+    () => false
+  );
 }
 
 /** A plain left click that the page should handle itself; modified clicks keep the browser's own behaviour (new tab). */
@@ -44,7 +53,13 @@ const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlK
 /** The search field, results and empty states inside the search dialog. */
 export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) {
   const [text, setText] = useState('');
-  const [active, setActive] = useState(-1);
+  const [selection, setSelection] = useState(0);
+  const pendingEnter = useRef(false);
+  const changeQuery = (query: string) => {
+    pendingEnter.current = false;
+    setSelection(0);
+    setText(query);
+  };
   const [status, setStatus] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -53,23 +68,47 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
   const optionId = (i: number) => `${listId}-option-${i}`;
   const fieldName = useNarrowScreen() ? S.fieldNarrow : S.field;
 
-  // Built on first open and kept for the page's lifetime.
-  const index = useMemo(() => siteIndex(), []);
-  const results = useMemo(() => search(index, text), [index, text]);
+  // Mount the input synchronously so even the first keystroke survives a slow index download.
+  const [index, setIndex] = useState<SearchIndex | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    import('./siteIndex')
+      .then(({ siteIndex }) => {
+        if (active) setIndex(siteIndex());
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const results = useMemo(() => (index ? search(index, text) : []), [index, text]);
+  const pending = failed ? S.unavailable : S.loading;
   const groups = useMemo(() => groupResults(results), [results]);
   const hasTerms = queryTerms(text).length > 0;
   const flat = useMemo(() => groups.flatMap((g) => g.results), [groups]);
 
-  // The first result is active as soon as there is one, so Enter always opens a highlighted option.
-  useEffect(() => setActive(flat.length ? 0 : -1), [flat]);
+  // Arrow keys may arrive while the index is loading. Wrap once the result count is known.
+  const count = flat.length;
+  const active = count ? ((selection % count) + count) % count : -1;
 
   // The count is announced once typing pauses, not on every keystroke.
   useEffect(() => {
     const q = text.trim();
-    const next = !q ? '' : hasTerms && flat.length ? S.resultsFor(flat.length, q) : hasTerms ? S.noResults(q) : S.noTerms;
+    const next = !q
+      ? ''
+      : !index
+        ? pending
+        : hasTerms && flat.length
+          ? S.resultsFor(flat.length, q)
+          : hasTerms
+            ? S.noResults(q)
+            : S.noTerms;
     const timer = window.setTimeout(() => setStatus(next), 400);
     return () => window.clearTimeout(timer);
-  }, [text, hasTerms, flat.length]);
+  }, [text, hasTerms, flat.length, index, pending]);
 
   useEffect(() => {
     if (active < 0) return;
@@ -78,23 +117,32 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
-  const choose = (href: string) => {
+  const choose = useCallback((href: string) => {
     searchesStore.set(withRecent(searchesStore.get(), text));
     onNavigate(href);
-  };
+  }, [onNavigate, text]);
+
+  useEffect(() => {
+    if (!index || !pendingEnter.current) return;
+    pendingEnter.current = false;
+    const pick = flat[active];
+    if (pick && document.activeElement === input.current) choose(pick.href);
+  }, [index, flat, active, choose]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     // Composition, and modified keys (Shift+Arrow selects text), keep their native meaning.
     if (e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (!flat.length) return;
+      if (!flat.length && (index || !hasTerms || failed)) return;
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
-      setActive((i) => (i < 0 ? (step > 0 ? 0 : flat.length - 1) : (i + step + flat.length) % flat.length));
+      pendingEnter.current = false;
+      setSelection((i) => i + step);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const pick = flat[active];
       if (pick) choose(pick.href);
+      else if (!index && hasTerms && !failed) pendingEnter.current = true;
     }
   };
 
@@ -106,7 +154,7 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
   };
 
   const fill = (q: string) => {
-    setText(q);
+    changeQuery(q);
     input.current?.focus();
   };
 
@@ -138,7 +186,8 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
           aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
           placeholder={fieldName}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => changeQuery(e.target.value)}
+          onBlur={() => { pendingEnter.current = false; }}
           onKeyDown={onKeyDown}
           maxLength={120}
           autoComplete="off"
@@ -156,12 +205,24 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
       </div>
 
       <div className={styles.body}>
-        <div ref={list} id={listId} role="listbox" aria-label={S.resultsLabel} className={styles.results} hidden={!expanded}>
+        <div
+          ref={list}
+          id={listId}
+          role="listbox"
+          aria-label={S.resultsLabel}
+          className={styles.results}
+          hidden={!expanded}
+        >
           {expanded
             ? groups.map((g) => {
                 const label = KIND_LABEL[g.kind].many;
                 return (
-                  <div key={g.kind} role="group" aria-label={`${label}, ${S.groupCount(g.results.length)}`} className={styles.group}>
+                  <div
+                    key={g.kind}
+                    role="group"
+                    aria-label={`${label}, ${S.groupCount(g.results.length)}`}
+                    className={styles.group}
+                  >
                     <div className={styles.groupLabel} aria-hidden="true">
                       {label}
                       <span className={styles.groupCount}>{g.results.length}</span>
@@ -203,7 +264,11 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
                           </span>{' '}
                           {r.snippet.length ? (
                             // Left out of the option's name (its title and type) and read after it as the description.
-                            <span id={`${id}-snippet`} aria-hidden="true" className={r.section ? styles.optionSection : styles.optionSnippet}>
+                            <span
+                              id={`${id}-snippet`}
+                              aria-hidden="true"
+                              className={r.section ? styles.optionSection : styles.optionSnippet}
+                            >
                               <Marked segments={r.snippet} />
                             </span>
                           ) : null}
@@ -220,8 +285,8 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
 
         {text.trim() && !expanded ? (
           <div className={styles.none}>
-            <p className={styles.noneTitle}>{hasTerms ? S.noResults(text.trim()) : S.noTerms}</p>
-            {hasTerms ? <p className={styles.noneHint}>{S.noResultsHint}</p> : null}
+            <p className={styles.noneTitle}>{!index ? pending : hasTerms ? S.noResults(text.trim()) : S.noTerms}</p>
+            {index && hasTerms ? <p className={styles.noneHint}>{S.noResultsHint}</p> : null}
             <button type="button" className={styles.textButton} onClick={() => fill('')}>
               {S.clearSearch}
             </button>
@@ -309,10 +374,15 @@ function EmptyState({ onLink, onFill }: EmptyStateProps) {
             <h3 id={recentId} className={styles.sectionTitle}>
               {S.recent}
             </h3>
-            <button type="button" className={styles.textButton} aria-label={S.clearRecentLabel} onClick={() => {
+            <button
+              type="button"
+              className={styles.textButton}
+              aria-label={S.clearRecentLabel}
+              onClick={() => {
                 searchesStore.clear();
                 onFill('');
-              }}>
+              }}
+            >
               {S.clearRecent}
             </button>
           </div>

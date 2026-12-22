@@ -37,6 +37,7 @@ function pickBackend() {
 
 export interface Store<T> {
   readonly key: string;
+  initial: T;
   get(): T;
   /** Returns false when the value could not be persisted (it is still held in memory for this page). */
   set(value: T): boolean;
@@ -93,6 +94,7 @@ export function createStore<T>(name: string, initial: T, parse: (raw: unknown) =
 
   return {
     key,
+    initial,
     get: read,
     set(value) {
       memory = value;
@@ -137,7 +139,7 @@ export function createStore<T>(name: string, initial: T, parse: (raw: unknown) =
 
 /** The current value of a store, re-rendering on changes in this tab and others. */
 export function useStore<T>(store: Store<T>): T {
-  return useSyncExternalStore(store.subscribe, store.get, store.get);
+  return useSyncExternalStore(store.subscribe, store.get, () => store.initial);
 }
 
 /** Validation helpers for stored JSON. */

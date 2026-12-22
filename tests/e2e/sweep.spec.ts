@@ -10,7 +10,7 @@ import { originalRoutes } from './content';
  */
 
 const TOPICS = ['agentic-ai', 'distributed-systems', 'ai-infrastructure', 'retrieval-systems', 'developer-tooling', 'system-design', 'security-and-isolation', 'observability'];
-const routes = [...originalRoutes, '/topics', ...TOPICS.map((t) => `/topics/${t}`), '/saved', '/not-a-page'];
+const routes = [...originalRoutes, '/overview', '/topics', ...TOPICS.map((t) => `/topics/${t}`), '/saved', '/not-a-page'];
 const WIDTHS = [320, 390, 720, 1024, 1440];
 const AXE_WIDTHS = new Set([390, 1440]);
 

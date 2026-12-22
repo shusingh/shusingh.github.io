@@ -14,7 +14,7 @@
 }
 
 .tools {
-  margin-bottom: var(--s-7);
+  margin-bottom: var(--s-6);
 }
 
 .toolsMain {
@@ -65,4 +65,9 @@
 /* With a domain chosen: the way to the same topic across the whole site. */
 .explore {
   font-size: var(--fs-small);
+}
+
+@media (max-width: 760px) {
+  .tools { margin-bottom: 14px; }
+  .toolsMain { gap: 6px; grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,0 +1,130 @@
+.page {
+  padding-block: clamp(28px, 4vw, 64px);
+  color: var(--paper-2);
+  line-height: 1.55;
+}
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 32%);
+  align-items: center;
+  gap: var(--s-5);
+}
+.page h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.role {
+  color: var(--paper);
+  font-size: var(--fs-lead);
+  font-family: var(--font-display);
+}
+.summary {
+  margin-top: 12px;
+  max-width: 62ch;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  font-size: var(--fs-small);
+}
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.contact a[href^='mailto'] {
+  flex-basis: 100%;
+}
+.pdf {
+  background: var(--paper);
+  color: var(--ground);
+  padding: 12px 18px;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pdf:hover {
+  background: #fff7e8;
+}
+.section {
+  border-top: 1px solid var(--line-mid);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+}
+.section h2 {
+  font-size: var(--fs-rail);
+  margin-bottom: var(--s-4);
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-6);
+}
+.result,
+.project {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--paper-2);
+}
+.number {
+  font: 500 2.35rem/1.2 var(--font-display);
+  color: var(--kin);
+}
+.heading {
+  color: var(--paper);
+  font-weight: 500;
+}
+:is(.result, .project):hover .heading {
+  color: var(--shu-text);
+}
+.project {
+  grid-template-columns: 180px 1fr;
+  padding: 10px 0;
+}
+.project + .project {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1020px) {
+  .results {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .contact {
+    gap: 6px 16px;
+  }
+  .contact a[href^='mailto'] {
+    flex-basis: auto;
+  }
+}
+@media (max-width: 600px) {
+  .results,
+  .project {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .project {
+    gap: 4px;
+  }
+  .result {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 14px;
+  }
+  .result > :last-child {
+    grid-column: 1 / -1;
+  }
+  .number {
+    font-size: 1.8rem;
+  }
+}

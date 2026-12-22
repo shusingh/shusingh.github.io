@@ -1,10 +1,11 @@
+import { bodyText } from '@/catalog/bodyText';
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { Chips, SearchField } from '@/components/Filters/Filters';
+import { Chips, FilterPanel, SearchField } from '@/components/Filters/Filters';
 import { PageIntro, PageIntroLinks } from '@/components/PageIntro/PageIntro';
 import { ProjectRow } from '@/components/ProjectRow/ProjectRow';
-import { getBodyText, projectEntries } from '@/content/load';
+import { projectEntries } from '@/content/load';
 import type { ProjectFrontmatter } from '@/content/types';
 import { DISCOVERY_STRINGS } from '@/features/discovery/constants';
 import { useListMemory } from '@/features/discovery/listReturn';
@@ -39,7 +40,7 @@ export function ProjectsIndexPage() {
   const set = useSetParam();
 
   const searched = projectEntries
-    .map(({ frontmatter: p }) => ({ p, body: getBodyText('projects', p.slug) }))
+    .map(({ frontmatter: p }) => ({ p, body: bodyText(`projects:${p.slug}`) }))
     .filter(({ p, body }) => !words.length || matches(`${metaText(p)} ${body}`, words));
   const byKind = searched.filter(({ p }) => !kind || p.kind === kind);
   const results = byKind.filter(({ p }) => !tag || p.tags.includes(tag));
@@ -89,13 +90,15 @@ export function ProjectsIndexPage() {
       <div className={`layout ${styles.tools}`}>
         <div className={`layout-main ${styles.toolsMain}`}>
           <SearchField label={S.search} placeholder={S.placeholder} value={text} onChange={setText} onCommit={flush} inputRef={searchInput} />
-          <Chips label={S.kindLabel} value={kind} onChange={(v) => set('kind', v)} options={S.kinds.map((k) => ({ ...k }))} />
-          <Chips
-            label={S.topicLabel}
-            value={tag}
-            onChange={(v) => set('tag', v)}
-            options={shownTags.map(({ t, n }) => ({ value: t, label: t, count: n }))}
-          />
+          <FilterPanel active={Number(Boolean(kind)) + Number(Boolean(tag))}>
+            <Chips label={S.kindLabel} value={kind} onChange={(v) => set('kind', v)} options={S.kinds.map((k) => ({ ...k }))} />
+            <Chips
+              label={S.topicLabel}
+              value={tag}
+              onChange={(v) => set('tag', v)}
+              options={shownTags.map(({ t, n }) => ({ value: t, label: t, count: n }))}
+            />
+          </FilterPanel>
           <div className={styles.status}>
             <p aria-live="polite">{S.count(results.length, projectEntries.length)}</p>
             {filtered ? (

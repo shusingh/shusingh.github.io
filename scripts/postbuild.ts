@@ -7,7 +7,7 @@ async function main(): Promise<void> {
   buildSitemap();
   buildRss();
   await buildOg();
-  buildStaticMeta();
+  await buildStaticMeta();
 }
 
 main().catch((error) => {

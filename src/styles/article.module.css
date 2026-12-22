@@ -364,3 +364,20 @@
     display: none;
   }
 }
+
+.outcome {
+  display: flex;
+  gap: var(--s-4);
+  align-items: center;
+  margin-top: var(--s-5);
+}
+.outcome .statNumber { margin: 0; white-space: nowrap; }
+.outcome .statLabel { max-width: 32ch; }
+@media (max-width: 760px) {
+  .top { padding-top: 18px; }
+  .top > :global(.layout-rail) { margin-bottom: 16px; }
+  .outcome { gap: 12px; margin-top: 16px; }
+  .outcome .statNumber { font-size: 1.8rem; }
+  .lede { margin-top: 16px; font-size: var(--fs-body); }
+  .facts { margin-top: var(--s-4); }
+}

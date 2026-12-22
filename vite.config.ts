@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import matter from 'gray-matter';
 import mdx from '@mdx-js/rollup';
 import react from '@vitejs/plugin-react';
 import rehypeSlug from 'rehype-slug';
@@ -42,13 +43,18 @@ function remarkRouteJsx() {
 }
 
 /**
- * Two virtual modules read from the MDX on disk at build time, keyed "section:slug":
+ * Virtual modules read from the MDX on disk at build time, keyed "section:slug":
  * `virtual:content-text`, the plain text of every case study, project and essay (search and filters), and
  * `virtual:content-headings`, each article's headings with the ids rehype-slug gives them (search, section links).
  */
 function contentIndex() {
   const modules: Record<string, (raw: string) => unknown> = {
     'virtual:content-text': plainText,
+    'virtual:frontmatter': (raw) => {
+      const data = { ...matter(raw).data };
+      if (data.date instanceof Date) data.date = data.date.toISOString().slice(0, 10);
+      return data;
+    },
     'virtual:content-headings': headings,
   };
   return {
@@ -66,6 +72,12 @@ function contentIndex() {
           const file = path.join(dir, f);
           this.addWatchFile(file);
           const raw = readFileSync(file, 'utf8');
+          // The eager catalogue contains only metadata. Keep article bodies behind explicit imports.
+          if (loaded === '\0virtual:frontmatter') {
+            out['/content/' + section + '/' + f] = extract(raw);
+            continue;
+          }
+          if (matter(raw).data.draft) continue;
           const slug = slugOf(raw);
           if (slug) out[`${section}:${slug}`] = extract(raw);
         }
@@ -87,15 +99,13 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 46320, strictPort: true },
   preview: { host: '127.0.0.1', port: 46321, strictPort: true },
   build: {
-    chunkSizeWarningLimit: 2500,
+    // Include styles for all routes in the HTML even when the visitor disables JavaScript.
+    cssCodeSplit: false,
     rollupOptions: {
       output: {
         manualChunks(id: string) {
           const normalizedId = id.replace(/\\/g, '/');
           if (normalizedId.includes('node_modules/three')) return 'three';
-          if (normalizedId.includes('/content/writing/')) return 'content-writing';
-          if (normalizedId.includes('/content/projects/')) return 'content-projects';
-          if (normalizedId.includes('/content/work/')) return 'content-work';
           if (normalizedId.includes('node_modules/react') || normalizedId.includes('node_modules/scheduler')) return 'react';
           return undefined;
         },
@@ -103,6 +113,21 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: 'preview-static-entries',
+      // Match Pages directory URLs in preview, including canonical paths without the trailing slash.
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const url = req.url ?? '';
+          const route = url.split('?', 1)[0];
+          if (/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(route)) {
+            const file = route + '/index.html';
+            if (existsSync(path.join(server.config.build.outDir, file))) req.url = file + url.slice(route.length);
+          }
+          next();
+        });
+      },
+    },
     {
       enforce: 'pre',
       ...mdx({

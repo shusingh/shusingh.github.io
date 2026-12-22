@@ -200,7 +200,11 @@ test.describe('copy code', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route);
     const blocks = page.locator('[data-article-body] pre');
-    await expect(blocks.first()).toHaveAttribute('role', 'region');
+    // Font metrics differ by platform. Every overflowing block must be a labelled region.
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => blocks.evaluateAll((nodes) => nodes.filter((el) =>
+      (el.scrollWidth > el.clientWidth + 1) !== (el.getAttribute('role') === 'region')
+    ).length)).toBe(0);
     for (let i = 0; i < (await blocks.count()); i += 1) {
       const pre = blocks.nth(i);
       const button = (await pre.locator('xpath=..').getByRole('button').boundingBox())!;
@@ -393,6 +397,9 @@ test.describe('progress and resume', () => {
   test('progress follows the body and completes at its end', async ({ page }) => {
     await page.goto('/writing/typescript-at-the-api-boundary');
     const line = page.locator('body > span[aria-hidden="true"] > span');
+    await expect(line).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('main > div').evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     await expect(line).not.toHaveAttribute('data-started');
     await page.locator('[data-article-body]').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight));
     await expect.poll(() => line.evaluate((el) => el.style.transform)).toBe('scaleX(1)');

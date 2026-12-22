@@ -50,14 +50,14 @@ Set `draft: true` to keep an entry out of the site, the search index and the fee
 | `scripts/` | Build steps: postbuild outputs, OG images, diagrams, stills, theme sync. |
 | `tests/e2e/` | Playwright journeys and the all-routes sweep. |
 
-The build reads every MDX file twice: once as a page, and once in `vite.config.ts` to produce two virtual modules, the plain text of each entry (`virtual:content-text`) and its headings with their rendered ids (`virtual:content-headings`). Search, filters and section links use those, so nothing is extracted from the rendered pages.
+Vite builds the catalogue from MDX frontmatter and heading ids. Article components load by route. Search and the filterable indexes import the plain-text corpus through `src/catalog/bodyText.ts`.
 
 `npm run build` then writes, through `scripts/postbuild.ts`:
 
 - `dist/sitemap.xml`, covering every page, topic collection and entry;
 - `dist/rss.xml`, the essays feed (see RSS);
 - `dist/og/*.png`, one Open Graph image per entry and a default, drawn with Satori and resvg in the site's palette;
-- a static `index.html` per route with its title, description, canonical URL and social tags, so direct links and crawlers get the right metadata (`/saved` is marked `noindex`).
+- a static `index.html` per route with the page body, title, description, canonical URL and social tags. React hydrates the default views. Filtered URLs, alternate views and the private `/saved` page (marked `noindex`) render on the client.
 
 `public/404.html` sends any other path back into the app, which restores it, so deep links work on GitHub Pages.
 
@@ -76,6 +76,7 @@ All in `src/data/`, typed by `src/data/types.ts` and checked by `src/data/__test
 - **Related work.** "Continue exploring" at the end of each entry: editorial links first, then entries that share a topic or technology, plus links to the entry's topics.
 - **Topics.** `/topics` and `/topics/<slug>` (for example `/topics/retrieval-systems`), filterable by type with `?type=work|projects|writing`.
 - **Work filters.** `/work` has search, domain and technology filters and order (`/work?tech=Python&sort=oldest`). Projects and Writing keep their search and filters; all list state lives in the URL, and an entry's back link returns to the filtered list and its scroll position.
+- **Profile.** `/overview` collects four work outcomes, three projects, contact details and the résumé links.
 - **Case study overviews.** Each case study offers Overview and Full case study (`/work/maverick-iq?view=overview`).
 - **Reading tools.** On every entry: a reading progress line, "Continue reading" on a later visit, a Copy button on code blocks, a link mark on each heading (`?section=<heading-id>` links land on that heading), an expandable figure viewer, focus mode, and Print or save as PDF.
 - **Saved items.** Save from any entry header; `/saved` lists saved items and, if turned on, recently read entries.
@@ -122,6 +123,5 @@ WebKit is not part of the suite: it does not start on the Linux host the suite w
 
 ## Known limitations
 
-- Every essay, case study and project loads with the first page, so the main script is about 250 kB gzip before Three.js, which loads after the page's words. The topics and saved pages load separately.
 - Headless Firefox on the development host has no WebGL, so its runs exercise the hero's 2D renderer; Chromium runs use software WebGL.
 - The architecture walkthroughs cover nine entries; other projects keep their static diagrams.

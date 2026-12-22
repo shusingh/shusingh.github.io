@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom';
+
 /** The Now page's words. */
 export const NOW = {
   /** The month these words were last revised, as YYYY-MM. Change it whenever the words change; the site shows it. */
-  updated: '2026-09',
+  updated: '2026-12',
   title: "What I'm working on",
   lede: (
     <>
@@ -23,20 +25,21 @@ export const NOW = {
       ),
     },
     {
-      label: 'Shipping',
+      label: 'Benchmarking',
       value: (
         <p>
-          <strong>ComplianceIQ</strong> releases, each gated by a 500+ case eval harness covering grounding, citation correctness, and
-          refusal behavior, plus A2A so other teams' agents can call ours.
+          In <Link className="text-link" to="/projects/switchyard">Switchyard</Link>, I tested how four model replicas share a single GPU.
+          Routing requests to reuse cached prompts beat my more elaborate queue estimator.
+          I wrote about why in <Link className="text-link" to="/writing/four-queues-one-gpu">Four queues, one GPU</Link>.
         </p>
       ),
     },
     {
-      label: 'Learning',
+      label: 'Isolation',
       value: (
         <p>
-          DSPy and structured prompt optimization. Specifically, where it beats hand-tuned templates and where the abstraction gets in
-          the way of debuggability.
+          With <Link className="text-link" to="/projects/roundhouse">Roundhouse</Link>, I’m exploring how quickly an agent can
+          get its own isolated machine. Restoring a snapshot took 108 ms in my tests. A warm sandbox ran its first command in 3.2 ms.
         </p>
       ),
     },

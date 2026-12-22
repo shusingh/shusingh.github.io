@@ -25,6 +25,7 @@ export function ResumePage() {
               <Arrow dir="down" />
             </a>
             <p className={styles.pdfNote}>{S.pdfNote}</p>
+            <Link to="/overview" className="text-link">Profile</Link>
           </div>
         </div>
         <div className={`layout-main ${styles.headerMain}`}>

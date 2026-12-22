@@ -39,9 +39,24 @@
         }
       })();
     </script>
+    <noscript>
+      <style>
+        button, [data-hero-art], [data-search-field], [data-filter-panel], [data-save-toggle] { display: none !important; }
+        #root > header { background: #0c2224; }
+        .static-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 76px 20px 0; }
+        @media (min-width: 861px) { .static-nav { display: none; } }
+      </style>
+    </noscript>
     <title>Shubham Singh | Software Engineer</title>
   </head>
   <body>
+    <noscript>
+      <nav class="static-nav" aria-label="Site">
+        <a href="/">Home</a><a href="/overview">Profile</a><a href="/work">Work</a>
+        <a href="/projects">Projects</a><a href="/writing">Writing</a><a href="/about">About</a>
+        <a href="/now">Now</a><a href="/resume">Resume</a>
+      </nav>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

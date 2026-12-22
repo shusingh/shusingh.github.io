@@ -22,7 +22,7 @@ export const caseOverviews: CaseOverview[] = [
       },
       {
         aspect: 'decision',
-        text: 'The schema makes an unsupported claim impossible to render. Every answer also passes Bedrock Guardrails contextual grounding and Automated Reasoning checks, and the policy is fail-closed: a claim that cannot be shown to follow from the retrieved evidence is declined.',
+        text: 'The schema requires a source for every claim. Every answer also passes Bedrock Guardrails contextual grounding and Automated Reasoning checks, and the policy is fail-closed: a claim that cannot be shown to follow from the retrieved evidence is declined.',
         source: 'a-fail-closed-grounding-policy',
       },
       {

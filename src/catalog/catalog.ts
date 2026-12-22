@@ -1,5 +1,4 @@
 import headingIndex from 'virtual:content-headings';
-import bodyIndex from 'virtual:content-text';
 
 import { projectEntries, tagLabel, workEntries, writingEntries } from '@/content/load';
 import type { ProjectKind, ProjectStatus, WorkStat } from '@/content/types';
@@ -127,9 +126,6 @@ export const catalog: CatalogEntry[] = [
 const byId = new Map(catalog.map((e) => [e.id, e]));
 
 export const getEntry = (id: string): CatalogEntry | undefined => byId.get(id as EntryId);
-
-/** Plain body text of an entry, for search. Never stored in visitor state. */
-export const bodyText = (id: EntryId): string => bodyIndex[id] ?? '';
 
 /* ---------- Topics ---------- */
 

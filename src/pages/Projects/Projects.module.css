@@ -1,5 +1,5 @@
 .tools {
-  margin-bottom: var(--s-8);
+  margin-bottom: var(--s-6);
 }
 
 .toolsMain {
@@ -77,4 +77,9 @@
     padding-bottom: var(--s-3);
     border-top: 0;
   }
+}
+
+@media (max-width: 760px) {
+  .tools { margin-bottom: 14px; }
+  .toolsMain { gap: 6px; grid-template-columns: minmax(0, 1fr); }
 }

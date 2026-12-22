@@ -1,8 +1,8 @@
+import { bodyText } from '@/catalog/bodyText';
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { bodyText } from '@/catalog/catalog';
-import { Chips, SearchField, Select } from '@/components/Filters/Filters';
+import { Chips, FilterPanel, SearchField, Select } from '@/components/Filters/Filters';
 import { PageIntro, PageIntroLinks } from '@/components/PageIntro/PageIntro';
 import { WorkRow } from '@/components/WorkRow/WorkRow';
 import { workEntries } from '@/content/load';
@@ -52,22 +52,24 @@ export function WorkIndexPage() {
       <div className={`layout ${styles.tools}`}>
         <div className={`layout-main ${styles.toolsMain}`}>
           <SearchField label={S.search} placeholder={S.placeholder} value={text} onChange={setText} onCommit={flush} inputRef={searchInput} />
-          <Chips label={S.domainLabel} value={state.domain} onChange={(v) => set('domain', v)} options={domainOptions} />
-          {/* Filtering keeps to case studies; the topic's collection holds its projects and essays too. */}
-          {state.domain && domainLabel ? (
-            <p className={styles.explore}>
-              <Link to={`/topics/${state.domain}`} className="text-link">
-                {S.exploreTopic(domainLabel)}
-              </Link>
-            </p>
-          ) : null}
-          <Select label={S.techLabel} anyLabel={S.techAny} value={state.tech} onChange={(v) => set('tech', v)} options={techOptions} />
-          <Chips
-            label={S.sortLabel}
-            value={state.sort}
-            onChange={(v) => set('sort', v === 'newest' ? '' : v)}
-            options={sortOptions.map((o) => ({ ...o }))}
-          />
+          <FilterPanel active={[state.domain, state.tech, state.sort !== 'newest'].filter(Boolean).length}>
+            <Chips label={S.domainLabel} value={state.domain} onChange={(v) => set('domain', v)} options={domainOptions} />
+            {/* Filtering keeps to case studies; the topic's collection holds its projects and essays too. */}
+            {state.domain && domainLabel ? (
+              <p className={styles.explore}>
+                <Link to={`/topics/${state.domain}`} className="text-link">
+                  {S.exploreTopic(domainLabel)}
+                </Link>
+              </p>
+            ) : null}
+            <Select label={S.techLabel} anyLabel={S.techAny} value={state.tech} onChange={(v) => set('tech', v)} options={techOptions} />
+            <Chips
+              label={S.sortLabel}
+              value={state.sort}
+              onChange={(v) => set('sort', v === 'newest' ? '' : v)}
+              options={sortOptions.map((o) => ({ ...o }))}
+            />
+          </FilterPanel>
           {/* The rail shows the count; this announces it as the filters change. */}
           <p className="visually-hidden" aria-live="polite">
             {S.showing(shown.length, total)}

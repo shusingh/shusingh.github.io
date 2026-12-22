@@ -26,15 +26,15 @@
     display: contents;
   }
   .pond-aside .pond-print {
-    order: -1;
-    max-width: 440px;
+    order: 2;
+    max-width: 264px;
   }
 }
 @media (max-width: 760px) {
   .pond-essay,
   .pond-contribution {
-    order: -1;
-    width: 100%;
+    order: 2;
+    width: min(100%, 240px);
     float: none;
     margin: 0 0 12px;
   }
@@ -132,7 +132,7 @@
     gap: 12px;
   }
   .miniature {
-    width: min(100%, 272px);
+    width: min(100%, 208px);
     align-self: center;
   }
   .entry-copy h1 {

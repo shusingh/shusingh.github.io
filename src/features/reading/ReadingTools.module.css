@@ -273,3 +273,7 @@
     color: var(--paper-3);
   }
 }
+
+.views { margin-top: var(--s-5); }
+@media print { .views { display: none; } }
+@media (scripting: none) { .views { display: none; } }

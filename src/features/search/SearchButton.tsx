@@ -1,11 +1,15 @@
+import { useEffect, useState } from 'react';
+
 import { SEARCH_STRINGS as S } from './constants';
 import { openSearch } from './controller';
 import styles from './SearchButton.module.css';
 
-const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+const applePlatform = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
 
 /** The labelled header search button, desktop and mobile. */
 export function SearchButton() {
+  const [isApple, setApple] = useState(false);
+  useEffect(() => setApple(applePlatform), []);
   return (
     <button
       type="button"

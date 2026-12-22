@@ -16,6 +16,16 @@ async function openWithShortcut(page: Page) {
   await expect(field(page)).toBeFocused();
 }
 
+async function holdIndex(page: Page) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/assets/siteIndex-*.js', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  return release;
+}
+
 test.describe('global search', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/work');
@@ -182,11 +192,25 @@ test.describe('global search', () => {
     expect(errors).toEqual([]);
   });
 
+  test('editing a query cancels an Enter pressed while the index was loading', async ({ page }) => {
+    const release = await holdIndex(page);
+    await openWithShortcut(page);
+    await field(page).fill('Firecracker');
+    await page.keyboard.press('Enter');
+    await field(page).fill('vsock');
+    release();
+    await expect(dialog(page).getByRole('option').first()).toBeVisible();
+    await expect(field(page)).toHaveValue('vsock');
+    await expect(page).toHaveURL(/\/work$/);
+  });
+
   test('keyboard only: Control+K, type, ArrowDown, Enter lands on the page with focus on the main content', async ({ page }) => {
+    const release = await holdIndex(page);
     await openWithShortcut(page);
     await page.keyboard.type('Firecracker');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
+    release();
     await expect(page).toHaveURL(/\/projects\/roundhouse$/);
     await expect(page.locator('h1')).toHaveText('Roundhouse');
     await expect(page.locator('#main')).toBeFocused();

@@ -1,10 +1,11 @@
+import { bodyText } from '@/catalog/bodyText';
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { EssayList, EssayRow } from '@/components/EssayList/EssayList';
-import { Chips, SearchField } from '@/components/Filters/Filters';
+import { Chips, FilterPanel, SearchField } from '@/components/Filters/Filters';
 import { PageIntro, PageIntroLinks } from '@/components/PageIntro/PageIntro';
-import { formatMonthYear, getBodyText, tagLabel, writingEntries } from '@/content/load';
+import { formatMonthYear, tagLabel, writingEntries } from '@/content/load';
 import type { WritingFrontmatter } from '@/content/types';
 import { DISCOVERY_STRINGS } from '@/features/discovery/constants';
 import { useListMemory } from '@/features/discovery/listReturn';
@@ -37,7 +38,7 @@ export function WritingIndexPage() {
   const setTag = (value: string) => setParam('tag', value);
 
   const searched = writingEntries
-    .map(({ frontmatter: e }) => ({ e, body: getBodyText('writing', e.slug) }))
+    .map(({ frontmatter: e }) => ({ e, body: bodyText(`writing:${e.slug}`) }))
     .filter(({ e, body }) => !words.length || matches(`${metaText(e)} ${body}`, words));
   const results = searched.filter(({ e }) => !tag || e.tags.includes(tag));
 
@@ -77,7 +78,9 @@ export function WritingIndexPage() {
       <div className={`layout ${styles.tools}`}>
         <div className={`layout-main ${styles.toolsMain}`}>
           <SearchField label={S.search} placeholder={S.placeholder} value={text} onChange={setText} onCommit={flush} inputRef={searchInput} />
-          <Chips label={S.topicLabel} value={tag} onChange={setTag} options={shown.map(({ t }) => ({ value: t, label: tagLabel(t), count: counts.get(t) ?? 0 }))} />
+          <FilterPanel active={Number(Boolean(tag))}>
+            <Chips label={S.topicLabel} value={tag} onChange={setTag} options={shown.map(({ t }) => ({ value: t, label: tagLabel(t), count: counts.get(t) ?? 0 }))} />
+          </FilterPanel>
           <div className={styles.status}>
             <p aria-live="polite">{S.count(results.length, writingEntries.length)}</p>
             {text || params.get('tag') ? (

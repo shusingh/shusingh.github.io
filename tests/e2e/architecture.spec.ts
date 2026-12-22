@@ -136,6 +136,8 @@ for (const w of all) {
             return [r.left - c.left, r.top - c.top, r.width, r.height].map((v) => v.toFixed(1)).join(' ');
           }),
         );
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('main > div').evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
       const before = await boxes();
       await button.focus();
       await page.keyboard.press('Enter');

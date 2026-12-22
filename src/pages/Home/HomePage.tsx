@@ -7,7 +7,7 @@ import { ParticleField } from '@/components/ParticleField/ParticleField';
 import { ProjectRow } from '@/components/ProjectRow/ProjectRow';
 import { WorkRow } from '@/components/WorkRow/WorkRow';
 import { projectEntries, workEntries, writingEntries } from '@/content/load';
-import { HOME } from '@/content/pages/home';
+import { HOME, outcomes } from '@/content/pages/home';
 import { mailto, SITE } from '@/content/site';
 import { gatherName } from '@/effects/name';
 import { onAnchorClick } from '@/lib/scroll';
@@ -72,9 +72,18 @@ export function HomePage() {
               {S.seeWork}
               <Arrow dir="down" />
             </a>
-            <a href={mailto} className={styles.secondary}>
+            <Link to="/overview" className={styles.secondary}>Profile</Link>
+            <a href={mailto} className={`text-link ${styles.contact}`}>
               {S.contact}
             </a>
+          </div>
+          <div className={styles.outcomes}>
+            {outcomes.slice(0, 3).map(({ slug, metric, label }) => (
+              <Link key={slug} to={`/work/${slug}?view=overview`}>
+                <span>{metric}</span>
+                {label}
+              </Link>
+            ))}
           </div>
           {latest[0] ? (
             <p className={styles.latest}>
@@ -85,7 +94,7 @@ export function HomePage() {
             </p>
           ) : null}
         </div>
-        <div className={styles.heroArt}>
+        <div data-hero-art="" className={styles.heroArt}>
           <div className={styles.glow} aria-hidden="true" />
           <ParticleField forms={FORMS} className={styles.field} />
         </div>

@@ -3,7 +3,7 @@ export const RESUME_STRINGS = {
   pageTitle: 'Resume',
   metaDescription: 'Resume of Shubham Singh, SDE II at Amazon: experience, skills, projects and education.',
   pdf: 'Download the PDF',
-  pdfNote: 'One page, the same content',
+  pdfNote: 'One page · PDF',
   experience: 'Experience',
   projects: 'Open source & projects',
   skills: 'Skills',

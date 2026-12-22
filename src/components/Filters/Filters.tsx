@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import styles from './Filters.module.css';
 
@@ -18,7 +18,7 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, onC
   const own = useRef<HTMLInputElement>(null);
   const input = inputRef ?? own;
   return (
-    <div className={styles.search}>
+    <div className={styles.search} data-search-field="">
       <label htmlFor={id} className="visually-hidden">
         {label}
       </label>
@@ -146,5 +146,20 @@ export function Select({ label, anyLabel, options, value, onChange }: SelectProp
         </svg>
       </div>
     </div>
+  );
+}
+
+/** Keep search and result counts available when the secondary filters are folded away. */
+export function FilterPanel({ children, active }: { children: ReactNode; active: number }) {
+  const panel = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={styles.toggle} aria-controls={panel} aria-expanded={open} onClick={() => setOpen(!open)}>
+        Filters{active ? ` (${active})` : ''}
+        <span aria-hidden="true">{open ? '−' : '+'}</span>
+      </button>
+      <div id={panel} className={styles.panel} data-filter-panel="">{children}</div>
+    </>
   );
 }

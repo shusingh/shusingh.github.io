@@ -164,7 +164,7 @@ export const workWalkthroughs: Walkthrough[] = [
           },
           {
             title: 'Grounding checks run',
-            text: 'Every answer passes through Bedrock Guardrails contextual grounding and Automated Reasoning checks before it reaches the user. The schema makes an unsupported claim impossible to render; this policy makes it unlikely to be generated.',
+            text: 'Every answer passes through Bedrock Guardrails contextual grounding and Automated Reasoning checks before it reaches the user. The schema requires a citation, and these checks test whether the evidence supports the claim.',
             nodes: ['grounding'],
             edges: [],
             basis: 'described',

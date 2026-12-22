@@ -17,8 +17,7 @@ import { articleBody, measureBody, readingLine, useReadingTracker } from './useR
 import { readingView, viewHref } from './view';
 
 /**
- * Reading tools under a detail page header: focus mode and printing (behind More on narrow screens) and the
- * Overview and Full case study switch (case studies). Also Continue reading on a return visit, shown on the
+ * Reading tools under a detail page header: focus mode and printing (behind More on narrow screens) and Continue reading on a return visit, shown on the
  * line of the way back (the `data-resume-slot` of src/components/ArticleLayout), the progress line under the
  * site header, and focus mode's Exit in the site header. Section links, Copy on code and the figure viewer
  * live in the article body (src/components/Prose).
@@ -101,16 +100,6 @@ export function ReadingTools({ id }: { id: EntryId }) {
     }
   }, [focus]);
 
-  // Switching view replaces the body; when the control that did it went with it, focus goes to the current view's switch.
-  const views = useRef<HTMLDivElement>(null);
-  const lastView = useRef(view);
-  useEffect(() => {
-    if (view === lastView.current) return;
-    lastView.current = view;
-    if (section || (document.activeElement && document.activeElement !== document.body)) return;
-    views.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
-  }, [view, section]);
-
   const resume = () => {
     const body = articleBody(anchor.current);
     if (!body || !offer) return;
@@ -152,7 +141,13 @@ export function ReadingTools({ id }: { id: EntryId }) {
           <ChevronIcon />
         </button>
         <div id={moreId} className={styles.moreItems}>
-          <button ref={toggle} type="button" className={styles.tool} aria-pressed={focus} onClick={() => setFocus(!focus)}>
+          <button
+            ref={toggle}
+            type="button"
+            className={styles.tool}
+            aria-pressed={focus}
+            onClick={() => setFocus(!focus)}
+          >
             <FocusIcon />
             {S.focus.enter}
           </button>
@@ -162,15 +157,6 @@ export function ReadingTools({ id }: { id: EntryId }) {
           </button>
         </div>
       </div>
-      {hasOverview ? (
-        <div ref={views} className={styles.views} role="group" aria-label={S.view.label}>
-          {(['overview', 'full'] as const).map((v) => (
-            <Link key={v} to={viewHref(pathname, v)} replace className={styles.view} aria-current={view === v ? 'true' : undefined}>
-              {S.view[v]}
-            </Link>
-          ))}
-        </div>
-      ) : null}
       <p className={styles.printSource} data-print-source="">
         {`${SITE_ORIGIN.replace(/^https?:\/\//, '')}${pathname}`}
       </p>
@@ -181,31 +167,85 @@ export function ReadingTools({ id }: { id: EntryId }) {
                 {S.resume.action}
                 {sectionTitle ? <span className={styles.resumeAt}> {S.resume.at(sectionTitle)}</span> : null}
               </button>
-              <button type="button" className={styles.resumeDismiss} onClick={dismiss} aria-label={S.resume.dismiss} title={S.resume.dismiss}>
+              <button
+                type="button"
+                className={styles.resumeDismiss}
+                onClick={dismiss}
+                aria-label={S.resume.dismiss}
+                title={S.resume.dismiss}
+              >
                 <CloseIcon />
               </button>
             </div>,
-            places.slot,
+            places.slot
           )
         : null}
-      {createPortal(
-        <span className={styles.progress} aria-hidden="true">
-          <span ref={bar} className={styles.progressLine} />
-        </span>,
-        document.body,
-      )}
+      {places.header &&
+        createPortal(
+          <span className={styles.progress} aria-hidden="true">
+            <span ref={bar} className={styles.progressLine} />
+          </span>,
+          document.body
+        )}
       {focus
         ? createPortal(
-            <button ref={exit} type="button" className={styles.focusExit} data-focus-exit="" onClick={() => setFocus(false)}>
+            <button
+              ref={exit}
+              type="button"
+              className={styles.focusExit}
+              data-focus-exit=""
+              onClick={() => setFocus(false)}
+            >
               <CloseIcon />
               <span>
                 {S.focus.exitShort}
                 <span className={styles.focusExitMore}> {S.focus.exitMore}</span>
               </span>
             </button>,
-            places.header ?? document.body,
+            places.header ?? document.body
           )
         : null}
     </>
+  );
+}
+
+/** The quick read is available before the stack and the architecture diagram. */
+export function CaseViewSwitch() {
+  const { pathname, hash } = useLocation();
+  const [params] = useSearchParams();
+  const { view, section } = readingView(params, true, hash);
+  // Restore focus when the link that changed views left the DOM with the old article.
+  const views = useRef<HTMLDivElement>(null);
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (view === lastView.current) return;
+    lastView.current = view;
+    if (view === 'overview') {
+      const intro = views.current?.closest('article')?.querySelector<HTMLElement>('[data-article-body]');
+      if (intro) {
+        intro.tabIndex = -1;
+        intro.focus({ preventScroll: true });
+        intro.scrollIntoView({ block: 'start' });
+      }
+      return;
+    }
+    if (section || (document.activeElement && document.activeElement !== document.body)) return;
+    views.current?.querySelector<HTMLElement>('[aria-current]')?.focus();
+  }, [view, section]);
+
+  return (
+    <div ref={views} className={styles.views} role="group" aria-label={S.view.label}>
+      {(['overview', 'full'] as const).map((v) => (
+        <Link
+          key={v}
+          to={viewHref(pathname, v)}
+          replace
+          className={styles.view}
+          aria-current={view === v ? 'true' : undefined}
+        >
+          {S.view[v]}
+        </Link>
+      ))}
+    </div>
   );
 }

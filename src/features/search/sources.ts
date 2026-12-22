@@ -1,4 +1,5 @@
-import { bodyText, catalog, getTopic } from '@/catalog/catalog';
+import { bodyText } from '@/catalog/bodyText';
+import { catalog, getTopic } from '@/catalog/catalog';
 
 import type { SearchSource } from './engine';
 

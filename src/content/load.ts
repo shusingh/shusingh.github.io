@@ -1,5 +1,5 @@
-import type { ComponentType } from 'react';
-import bodyText from 'virtual:content-text';
+import { lazy, type ComponentType } from 'react';
+import metadata from 'virtual:frontmatter';
 
 import {
   parseProjectFrontmatter,
@@ -14,14 +14,11 @@ import {
  * Content comes straight from the MDX files in /content; frontmatter is validated by ./types.
  */
 
-interface MdxModule {
-  default: ComponentType;
-  frontmatter: unknown;
+const articles = import.meta.glob<{ default: ComponentType }>('/content/*/*.mdx');
+function entries(section: string) {
+  return Object.entries(metadata).filter(([path]) => path.startsWith('/content/' + section + '/'));
 }
 
-const writingModules = import.meta.glob<MdxModule>('/content/writing/*.mdx', { eager: true });
-const workModules = import.meta.glob<MdxModule>('/content/work/*.mdx', { eager: true });
-const projectModules = import.meta.glob<MdxModule>('/content/projects/*.mdx', { eager: true });
 function byOrderThen<T extends { frontmatter: { order?: number } }>(fallback: (a: T, b: T) => number) {
   return (a: T, b: T) => {
     const oa = a.frontmatter.order;
@@ -33,19 +30,19 @@ function byOrderThen<T extends { frontmatter: { order?: number } }>(fallback: (a
   };
 }
 
-export const writingEntries: WritingEntry[] = Object.entries(writingModules)
-  .map(([path, mod]) => ({ frontmatter: parseWritingFrontmatter(mod.frontmatter, path), Component: mod.default }))
+export const writingEntries: WritingEntry[] = entries('writing')
+  .map(([path, mod]) => ({ frontmatter: parseWritingFrontmatter(mod, path), Component: lazy(articles[path]) }))
   .filter((e) => !e.frontmatter.draft)
   .sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
 
 /** Newest first, the order the index, the home page and the previous and next links all use. */
-export const workEntries: WorkEntry[] = Object.entries(workModules)
-  .map(([path, mod]) => ({ frontmatter: parseWorkFrontmatter(mod.frontmatter, path), Component: mod.default }))
+export const workEntries: WorkEntry[] = entries('work')
+  .map(([path, mod]) => ({ frontmatter: parseWorkFrontmatter(mod, path), Component: lazy(articles[path]) }))
   .filter((e) => !e.frontmatter.draft)
   .sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
 
-export const projectEntries: ProjectEntry[] = Object.entries(projectModules)
-  .map(([path, mod]) => ({ frontmatter: parseProjectFrontmatter(mod.frontmatter, path), Component: mod.default }))
+export const projectEntries: ProjectEntry[] = entries('projects')
+  .map(([path, mod]) => ({ frontmatter: parseProjectFrontmatter(mod, path), Component: lazy(articles[path]) }))
   .filter((e) => !e.frontmatter.draft)
   .sort(byOrderThen((a, b) => b.frontmatter.year - a.frontmatter.year));
 
@@ -56,10 +53,6 @@ export const getProjectBySlug = (slug: string) => projectEntries.find((e) => e.f
 export function getAdjacent<T extends { frontmatter: { slug: string } }>(entries: T[], slug: string) {
   const i = entries.findIndex((e) => e.frontmatter.slug === slug);
   return { prev: i > 0 ? entries[i - 1] : undefined, next: i >= 0 && i < entries.length - 1 ? entries[i + 1] : undefined };
-}
-
-export function getBodyText(section: 'work' | 'writing' | 'projects', slug: string): string {
-  return bodyText[`${section}:${slug}`] ?? '';
 }
 
 // Dates in frontmatter are calendar dates; format them in UTC so no time zone shifts the month.

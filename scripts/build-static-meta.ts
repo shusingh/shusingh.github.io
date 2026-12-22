@@ -6,6 +6,7 @@ import {
   SITE_ORIGIN,
   SITE_TITLE,
 } from '../src/lib/site';
+import { HOME } from '../src/content/pages/home';
 import { topics } from '../src/data/discovery';
 import {
   distDir,
@@ -87,13 +88,16 @@ function outputPath(routePath: string): string {
   return path.join(distDir, routePath.replace(/^\//, ''), 'index.html');
 }
 
-function writeRoute(template: string, meta: StaticRouteMeta): void {
+function writeRoute(template: string, meta: StaticRouteMeta, body: string): void {
   const filePath = outputPath(meta.path);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, applyMeta(template, meta));
+  const html = applyMeta(template, meta);
+  if (!html.includes('<div id="root"></div>') || !body.includes('<h1')) throw new Error('Empty page at ' + meta.path);
+  fs.writeFileSync(filePath, html.replace('<div id="root"></div>', () => `<div id="root" data-route="${meta.path}">${body}</div>`));
 }
 
-export function buildStaticMeta(): void {
+export async function buildStaticMeta(): Promise<void> {
+  const { render } = await import('../dist-ssr/prerender.js');
   const templatePath = path.join(distDir, 'index.html');
   const template = fs.readFileSync(templatePath, 'utf-8');
 
@@ -141,6 +145,13 @@ export function buildStaticMeta(): void {
       path: '/now',
       title: 'Now',
       description: 'What Shubham Singh is working on, learning, and reading right now.',
+      type: 'website',
+      image: `${SITE_ORIGIN}/og/default.png`,
+    },
+    {
+      path: '/overview',
+      title: 'Profile',
+      description: HOME.intro,
       type: 'website',
       image: `${SITE_ORIGIN}/og/default.png`,
     },
@@ -201,6 +212,6 @@ export function buildStaticMeta(): void {
   }));
 
   const routes = [...staticRoutes, ...topicRoutes, ...workRoutes, ...projectRoutes, ...writingRoutes];
-  routes.forEach((meta) => writeRoute(template, meta));
+  for (const meta of routes) writeRoute(template, meta, await render(meta.path));
   console.log(`[static-meta] wrote ${routes.length} HTML entry points`);
 }

@@ -8,6 +8,7 @@ import { EntryIntro } from '@/components/PondArt/PondArt';
 import { Prose } from '@/components/Prose/Prose';
 import { formatMonthYear, getAdjacent, getWorkBySlug, workEntries } from '@/content/load';
 import { caseOverviews } from '@/data/overviews';
+import { CaseViewSwitch } from '@/features/reading/ReadingTools';
 import { CaseOverview } from '@/features/reading/CaseOverview';
 import { readingView } from '@/features/reading/view';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -27,8 +28,13 @@ export function WorkDetailPage() {
   const { view } = readingView(params, Boolean(overview), hash);
   usePageMeta(
     entry
-      ? { title: entry.frontmatter.title, description: entry.frontmatter.description, type: 'article', ogImage: `${SITE_ORIGIN}/og/work-${entry.frontmatter.slug}.png` }
-      : { title: 'Not found', noIndex: true },
+      ? {
+          title: entry.frontmatter.title,
+          description: entry.frontmatter.description,
+          type: 'article',
+          ogImage: `${SITE_ORIGIN}/og/work-${entry.frontmatter.slug}.png`,
+        }
+      : { title: 'Not found', noIndex: true }
   );
   if (!entry) return <NotFoundPage />;
   const { frontmatter: f, Component } = entry;
@@ -55,21 +61,20 @@ export function WorkDetailPage() {
               ))}
             </p>
             <h1 className={styles.title}>{f.title}</h1>
+            {f.stat ? (
+              <p className={styles.outcome}>
+                <span className="visually-hidden">{S.outcome} </span>
+                <span className={`${styles.statNumber} ${statIsNumber(f.stat.number) ? '' : styles.statQuiet}`}>
+                  <StatNumber value={f.stat.number} />
+                </span>
+                <span className={styles.statLabel}>{f.stat.label}</span>
+              </p>
+            ) : null}
             <p className={styles.lede}>{f.description}</p>
+            {overview ? <CaseViewSwitch /> : null}
           </EntryIntro>
           <dl className={styles.facts}>
-            {f.stat ? (
-              <div className={styles.fact}>
-                <dt>{S.outcome}</dt>
-                <dd>
-                  <span className={`${styles.statNumber} ${statIsNumber(f.stat.number) ? '' : styles.statQuiet}`}>
-                    <StatNumber value={f.stat.number} />
-                  </span>
-                  <span className={styles.statLabel}>{f.stat.label}</span>
-                </dd>
-              </div>
-            ) : null}
-            <div className={`${styles.fact} ${f.stat ? styles.factMany : styles.factWide}`}>
+            <div className={`${styles.fact} ${styles.factWide}`}>
               <dt>{S.stack}</dt>
               <dd>
                 <ul className={styles.tech}>
