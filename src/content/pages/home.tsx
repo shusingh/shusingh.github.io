@@ -2,7 +2,7 @@
 export const HOME = {
   role: (
     <>
-      I’m a software engineer at Amazon, based in Seattle.
+      Software engineer at Amazon, Seattle.
     </>
   ),
   intro: (
