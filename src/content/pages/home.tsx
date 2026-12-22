@@ -2,13 +2,13 @@
 export const HOME = {
   role: (
     <>
-      I build <strong>production agentic AI systems</strong> and the infrastructure they run on at Amazon.
+      I’m a software engineer at Amazon, based in Seattle.
     </>
   ),
   intro: (
     <>
-      I work across the stack, from backend services and data pipelines on AWS to the frontends people use every day. Lately
-      most of that is retrieval, evaluation and guardrails for LLM systems.
+      I build AI systems, backend infrastructure, and web applications. Outside of work, I explore new ideas, build things out of
+      curiosity, and occasionally write about what I learn.
     </>
   ),
   now: [
