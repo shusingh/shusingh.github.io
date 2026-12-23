@@ -1,0 +1,337 @@
+/*
+ * The map is one tree of nested lists. Wide, the lists are laid out as three columns of a grid with curves between
+ * them; narrow, the same lists nest in reading order.
+ */
+
+.standIn {
+  min-height: 720px;
+  padding: var(--s-5) 0;
+  color: var(--paper-2);
+}
+
+.notice {
+  margin-bottom: var(--s-6);
+  padding-left: var(--s-4);
+  border-left: 2px solid var(--kin);
+  color: var(--paper);
+}
+
+.map {
+  --gap: clamp(52px, 6vw, 84px);
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows), auto) 1fr;
+  column-gap: var(--gap);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-mid);
+}
+
+.map ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The members' list and items hand their cards to the grid. */
+.map > .members,
+.members > li {
+  display: contents;
+}
+
+.branches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.branches path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.branches path[data-active] {
+  stroke: var(--shu);
+  stroke-width: 1.5;
+}
+
+/* ---------- Topics ---------- */
+
+.topics {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+
+.topic {
+  position: relative;
+  display: block;
+  width: fit-content;
+  padding: 7px 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--paper-3);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.topic:hover {
+  color: var(--shu-text);
+}
+
+.topic[aria-current] {
+  font-weight: 600;
+  color: var(--paper);
+}
+
+/* ---------- Columns ---------- */
+
+.heading {
+  grid-column: 2;
+  padding: 7px 0 var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--paper-3);
+}
+
+.linked {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  min-width: 0;
+}
+
+.noSelection {
+  grid-column: 3;
+  grid-row: 1;
+  padding-top: 7px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--paper-3);
+}
+
+.foot {
+  grid-column: 2;
+  padding: var(--s-4) 0 0;
+  font-size: var(--fs-meta);
+  color: var(--paper-3);
+}
+
+.sources {
+  max-width: 72ch;
+  margin-top: var(--s-7);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--paper-3);
+}
+
+/* ---------- One entry ---------- */
+
+.card {
+  position: relative;
+  grid-column: 2;
+  align-self: start;
+  padding: var(--s-3) var(--s-3) var(--s-3) 34px;
+  border-radius: 10px;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--wash);
+  opacity: 0;
+  transition: opacity var(--t-mid) var(--ease);
+  pointer-events: none;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card[data-selected]::before {
+  background: var(--wash-strong);
+  opacity: 1;
+}
+
+.mark {
+  position: absolute;
+  top: calc(var(--s-3) + 5px);
+  left: 9px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--paper-3);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark[data-kind='work'] {
+  stroke: var(--shu-soft);
+}
+
+.mark[data-kind='projects'] {
+  stroke: var(--kin);
+}
+
+.mark[data-kind='writing'] {
+  stroke: var(--mizu);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--paper);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.title:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.card:hover .title {
+  color: var(--shu-text);
+}
+
+.reason {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--paper-2);
+}
+
+.meta {
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--paper-3);
+}
+
+/* Above the title's stretched target, so it can be reached on its own. */
+.read {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 0;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--shu);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+
+.read:hover {
+  color: var(--shu-text);
+}
+
+@media (forced-colors: active) {
+  .branches path {
+    stroke: CanvasText;
+  }
+  .card[data-selected] {
+    outline: 1px solid Highlight;
+  }
+  .title:focus-visible::after {
+    outline-color: Highlight;
+  }
+}
+
+/* ---------- Compact: the nesting itself ---------- */
+
+@media (max-width: 900px) {
+  .map {
+    display: block;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .branches,
+  .noSelection {
+    display: none;
+  }
+  .map > .members,
+  .members > li {
+    display: block;
+  }
+  .topics ul {
+    display: flex;
+    gap: 8px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent 100%);
+  }
+  .topics ul::-webkit-scrollbar {
+    display: none;
+  }
+  .topics li {
+    flex: none;
+  }
+  .topic {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-meta);
+    color: var(--paper-2);
+  }
+  .topic[aria-current] {
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--ground);
+  }
+  .heading {
+    padding-top: var(--s-4);
+  }
+  .members > li > .card,
+  .foot {
+    margin-inline: -9px;
+  }
+  .foot {
+    padding-inline: 9px;
+  }
+  .linked {
+    margin: 0 0 var(--s-4) 7px;
+    padding-left: var(--s-3);
+    border-left: 1.5px solid var(--shu);
+  }
+  .linked .heading {
+    padding: var(--s-3) 9px 4px;
+  }
+  .read {
+    min-height: 44px;
+    margin-top: 0;
+  }
+}
