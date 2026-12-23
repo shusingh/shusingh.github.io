@@ -776,7 +776,7 @@ export class GrainField {
   }
 
   private draw() {
-    this.renderer?.render(this.pos, this.outAlpha, this.n, this.time, this.mixValue, this.forms[this.index].id);
+    this.renderer?.render(this.pos, this.outAlpha, this.n, this.time, this.mixValue, this.forms[this.index]);
   }
 
   // ---------- morph ----------

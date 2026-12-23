@@ -1,8 +1,9 @@
-import { permuteForm, KIND, type FormDef } from './types';
+import { permuteForm, KIND, SYMBOLS, type FormDef } from './types';
 import type { Rng } from './rng';
 // Thin a high-resolution sample of each real form. Keep the lattice attached to
 // the material, including where surfaces overlap, as it moves.
 export function sample(def: FormDef, n: number, rng: Rng) {
+  const set = { ...SYMBOLS, ...def.symbols };
   const m = n * 12,
     src = def.build(m, rng),
     pos = new Float32Array(m * 3);
@@ -11,7 +12,7 @@ export function sample(def: FormDef, n: number, rng: Rng) {
     const per = 3.75 / (3.75 - pos[i * 3 + 2]);
     pos[3 * i] *= per * 1.13;
     pos[3 * i + 1] *= per * 0.9;
-    pos[3 * i + 2] *= def.id === 'nautilus' ? 0.28 : def.id === 'silk' ? 0.44 : 0.16;
+    pos[3 * i + 2] *= set.depth;
   }
   const map = new Uint32Array(n),
     chosen = new Uint8Array(m);
@@ -20,7 +21,7 @@ export function sample(def: FormDef, n: number, rng: Rng) {
     for (let i = 0; i < m; i++) if (src.param[i * 4 + 2] < -0.36) chosen[i] = 1;
   }
   const scale = Math.sqrt(2680 / n);
-  const gap = (def.id === 'nautilus' ? 0.021 : def.id === 'silk' ? 0.022 : 0.017) * scale;
+  const gap = set.spacing * scale;
   const cell = gap * 1.12,
     hash = (a: number, b: number, c: number) => a * 1048576 + b * 1024 + c;
   const buckets = new Map<number, number[]>();

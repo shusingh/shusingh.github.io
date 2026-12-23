@@ -130,6 +130,7 @@ export const nautilus: FormDef = {
   eddy: 0.09,
   centre: [0, 0],
   extent: 0.92,
+  symbols: { spacing: 0.021, depth: 0.28, size: 0.032, wear: 0.155 },
   build,
   animate,
 };

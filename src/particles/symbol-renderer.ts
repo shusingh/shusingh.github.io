@@ -1,5 +1,6 @@
 import { glyphs, glyphIndex } from './symbols';
 import { smoothstep as sm, clamp } from './rng';
+import { SYMBOLS, type FormDef } from './types';
 const { sin, cos, PI, floor, min, max, sqrt } = Math;
 const fract = (x: number) => x - floor(x);
 
@@ -89,7 +90,9 @@ export class CanvasRenderer {
     this.yaw = yaw;
     this.pitch = pitch;
   }
-  render(pos: Float32Array, alpha: Float32Array, n: number, t: number, mix: number, id: string) {
+  render(pos: Float32Array, alpha: Float32Array, n: number, t: number, mix: number, def: FormDef) {
+    const { id } = def,
+      set = { ...SYMBOLS, ...def.symbols };
     const W = this.w,
       H = this.h,
       D = this.cam.distance,
@@ -104,7 +107,7 @@ export class CanvasRenderer {
       decode = this.el.dataset.decode !== 'false';
     const short = min(W, H),
       band = fract((t + 2.42) * 0.16) * 3.4 - 1.7;
-    const diameter = f * (id === 'nautilus' ? 0.032 : id === 'silk' ? 0.038 : 0.033) * sqrt(2680 / n);
+    const diameter = f * set.size * sqrt(2680 / n);
     const data = this.points,
       next = this.next,
       bins = this.bins;
@@ -127,8 +130,7 @@ export class CanvasRenderer {
         fade = 1;
       if (erosion) {
         const field = 0.62 * x + 0.34 * y + 0.1 * z + 0.1 * sin(y * 8 + t * 0.5) + 0.07 * sin(x * 13 - t * 0.35);
-        const gate = id === 'nautilus' ? 0.155 : id === 'penrose' ? 0.202 : 0.135;
-        loose = sm(gate, gate + 0.405, field + 0.28 * (rn - 0.5)) * sm(0.25, 0.74, fract(51.47 * sd));
+        loose = sm(set.wear, set.wear + 0.405, field + 0.28 * (rn - 0.5)) * sm(0.25, 0.74, fract(51.47 * sd));
         if (loose > 0.001) {
           const life = fract(sd * 7 + t * (0.09 + 0.08 * rn)),
             d = loose * life * life;

@@ -1,6 +1,6 @@
 # Shubham Singh
 
-Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond drawn with fine symbols. The hero cycles through a trefoil knot, a nautilus and a Penrose triangle. In full screen, Erosion and Decode can be switched independently. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Canvas 2D, deployed to GitHub Pages.
+Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond drawn with fine symbols. The hero cycles through a trefoil knot, a nautilus, a Lorenz attractor and a Penrose triangle. In full screen, Erosion and Decode can be switched independently. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Canvas 2D, deployed to GitHub Pages.
 
 ## Commands
 

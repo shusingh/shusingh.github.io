@@ -90,6 +90,7 @@ export const trefoil: FormDef = {
   driftShare: 0.032,
   centre: [0, 0],
   extent: 1.11,
+  symbols: { spacing: 0.022, depth: 0.44, size: 0.038 },
   build,
   animate,
 };

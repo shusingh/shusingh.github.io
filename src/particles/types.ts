@@ -24,6 +24,19 @@ export interface FormData {
   alpha: Float32Array; // n resting opacity
 }
 
+export interface SymbolSetting {
+  /** Room between symbols. */
+  spacing: number;
+  /** How much depth counts when spacing them: near 0 keeps overlapping layers from crowding each other. */
+  depth: number;
+  /** Size of a symbol. */
+  size: number;
+  /** Where erosion begins, measured from the centre toward the upper right (larger keeps more of the form). */
+  wear: number;
+}
+
+export const SYMBOLS: SymbolSetting = { spacing: 0.017, depth: 0.16, size: 0.033, wear: 0.135 };
+
 export interface FormDef {
   id: string;
   /** Short name shown in the controls. */
@@ -41,6 +54,8 @@ export interface FormDef {
   driftShare?: number;
   /** Half the span of form space shown across the canvas's shorter side (smaller is closer). */
   extent: number;
+  /** How the form is set in symbols, where it differs from SYMBOLS. */
+  symbols?: Partial<SymbolSetting>;
   build(n: number, rng: Rng): FormData;
   /** Writes animated targets (3n) and opacity (n) for time t in seconds. */
   animate(fd: FormData, t: number, target: Float32Array, alpha: Float32Array): void;

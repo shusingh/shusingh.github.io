@@ -165,6 +165,7 @@ export const penrose: FormDef = {
   driftShare: 0.014,
   centre: [0, -0.117],
   extent: 0.922,
+  symbols: { wear: 0.202 },
   build,
   animate,
 };

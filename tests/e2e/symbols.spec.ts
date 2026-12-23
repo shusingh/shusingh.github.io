@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('hero keeps three selectable forms and independent full-screen effects', async ({ page }) => {
+test('hero keeps every form selectable and independent full-screen effects', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -11,7 +11,7 @@ test('hero keeps three selectable forms and independent full-screen effects', as
   await expect(field.locator('canvas')).toBeVisible();
   await expect(art).toHaveAttribute('aria-label', /knot/);
   await expect(button('Pause the animation')).toHaveCount(0);
-  for (const name of ['nautilus', 'triangle', 'knot']) {
+  for (const name of ['nautilus', 'attractor', 'triangle', 'knot']) {
     await button('Next form').click();
     await expect(art).toHaveAttribute('aria-label', new RegExp(name));
   }
