@@ -9,7 +9,8 @@
   pointer-events: none;
 }
 html[data-fireflies],
-html[data-fireflies] * {
+html[data-fireflies] *,
+html[data-fireflies] dialog::backdrop {
   cursor: none !important;
 }
 @media print {

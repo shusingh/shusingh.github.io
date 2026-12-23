@@ -30,6 +30,7 @@ layer.append(marks);
 
 let x = 0,
   y = 0,
+  tracking = false,
   pressed = false,
   raf = 0,
   last = 0;
@@ -39,11 +40,16 @@ let bounds: Bounds | null = null;
 let pose: (Bounds & { open: number }) | null = null;
 
 function dismiss() {
+  tracking = pressed = false;
+  hideAngles();
+}
+
+function hideAngles() {
+  if (!layer.parentElement) return;
   document.documentElement.removeAttribute('data-fireflies');
   layer.remove();
   cancelAnimationFrame(raf);
   raf = 0;
-  pressed = false;
   target = bounds = pose = null;
 }
 
@@ -110,16 +116,28 @@ function topLayerHost(): Element {
   }
   return modal || document.fullscreenElement || document.body;
 }
+
+// Only the hit element's own text can be under the mouse. Each wrapped line has its
+// own rectangle, so the space past a short line stays available to the angles.
+function overText(el: Element) {
+  for (const node of el.childNodes) {
+    if (!(node instanceof Text) || !node.data.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom)
+        return getComputedStyle(el).userSelect !== 'none';
+    }
+  }
+  return false;
+}
+
 function update(el: Element | null) {
   if (!el || !enabled.matches) return dismiss();
-  const anchor = el.closest('a[href],button:enabled,summary,[role=button]');
-  if (
-    el.closest('input,textarea,select,[contenteditable=true],button:disabled,[aria-disabled=true]') ||
-    (!anchor &&
-      !el.matches('.miniature canvas') &&
-      el.closest('p,h1,h2,h3,h4,li,pre,code,blockquote,dt,dd,figcaption,td,th,label,time,article'))
-  )
-    return dismiss();
+  const control = el.closest('a[href],button,summary,[role=button]');
+  if (el.closest('input,textarea,select,[contenteditable=true],[data-pannable]') || (!control && overText(el)))
+    return hideAngles();
+  const anchor = control?.closest(':disabled,[aria-disabled=true]') ? null : control;
   const host = topLayerHost();
   if (layer.parentElement !== host) {
     host.append(layer);
@@ -139,14 +157,15 @@ function update(el: Element | null) {
 }
 function move(e: PointerEvent) {
   if (e.pointerType !== 'mouse' || !enabled.matches) return dismiss();
+  tracking = true;
   x = e.clientX;
   y = e.clientY;
   pressed = !!(e.buttons & 1);
   update(e.target as Element);
 }
-// While the angles are shown the system cursor is hidden, even if the layer was detached with its dialog.
+// Scrolling can move text into or out of the pointer even while the mouse is still.
 function refresh() {
-  if (!document.documentElement.hasAttribute('data-fireflies')) return;
+  if (!tracking) return;
   target = null;
   bounds = null;
   update(document.elementFromPoint(x, y));
