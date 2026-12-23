@@ -130,6 +130,28 @@ test.describe('About timeline', () => {
     await expect(more).toBeInViewport();
   });
 
+  test('Back and a reload keep an opened year open and the reader in place', async ({ page }) => {
+    await page.goto('/about');
+    const year = timeline(page).locator('section').filter({ has: page.getByRole('heading', { name: '2026', level: 3 }) });
+    await year.getByRole('button', { name: /^Show all \d+ in 2026$/ }).click();
+    await expect(year.getByRole('button', { name: 'Show fewer' })).toBeVisible();
+    const last = year.locator('li').last().locator('a[href^="/"]').first();
+    await last.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => window.scrollY);
+    // The position is written a moment after the scroll.
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('grain:v1:scroll'))).toContain(`,${Math.floor(y)}`);
+    await last.click();
+    await expect(page).not.toHaveURL(/\/about/);
+    await page.goBack();
+    await expect(last).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    await page.reload();
+    await expect(last).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    await year.getByRole('button', { name: 'Show fewer' }).click();
+    await expect(year.locator('li')).toHaveCount(6);
+  });
+
   test('fits a 320 pixel screen without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/about');

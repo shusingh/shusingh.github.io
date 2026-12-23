@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { Arrow } from '@/components/Arrow/Arrow';
@@ -15,6 +15,7 @@ import {
   type TimelineFilter,
   type TimelineYear,
 } from './events';
+import { OPEN_YEARS, openTimelineYears } from './openYears';
 import styles from './Timeline.module.css';
 
 /** Events shown in a year before "Show all". */
@@ -82,8 +83,7 @@ function EventItem({ event }: { event: TimelineEvent }) {
   );
 }
 
-function YearGroup({ group }: { group: TimelineYear }) {
-  const [open, setOpen] = useState(false);
+function YearGroup({ group, open, onToggle }: { group: TimelineYear; open: boolean; onToggle: () => void }) {
   const list = useRef<HTMLOListElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const toggled = useRef(false);
@@ -121,7 +121,7 @@ function YearGroup({ group }: { group: TimelineYear }) {
             aria-controls={listId}
             onClick={() => {
               toggled.current = true;
-              setOpen(!open);
+              onToggle();
             }}
           >
             {open ? S.showFewer : S.showAll(group.events.length, group.year)}
@@ -134,10 +134,10 @@ function YearGroup({ group }: { group: TimelineYear }) {
 
 /**
  * The About page's engineering timeline, grouped by year and filtered by category. The filter lives in the
- * URL (`?timeline=essays`); an unknown value shows everything.
+ * URL (`?timeline=essays`); an unknown value shows everything. Choosing a filter folds the years again.
  */
 export function Timeline() {
-  const { search, hash } = useLocation();
+  const { search, hash, state } = useLocation();
   const navigate = useNavigate();
   const filter = parseTimelineFilter(new URLSearchParams(search).get('timeline'));
   const events = allTimelineEvents();
@@ -151,6 +151,13 @@ export function Timeline() {
     else next.delete('timeline');
     const query = next.toString();
     navigate({ search: query ? `?${query}` : '', hash }, { replace: true, preventScrollReset: true });
+  };
+
+  // The years opened in full are kept with the history entry, so Back and a reload find the page as it was left.
+  const openYears = openTimelineYears(state);
+  const toggleYear = (year: number) => {
+    const next = openYears.includes(year) ? openYears.filter((y) => y !== year) : [...openYears, year];
+    navigate({ search, hash }, { replace: true, preventScrollReset: true, state: { [OPEN_YEARS]: next } });
   };
 
   return (
@@ -168,7 +175,7 @@ export function Timeline() {
         </div>
       </div>
       {years.map((group) => (
-        <YearGroup key={`${filter}-${group.year}`} group={group} />
+        <YearGroup key={`${filter}-${group.year}`} group={group} open={openYears.includes(group.year)} onToggle={() => toggleYear(group.year)} />
       ))}
       <div className="layout">
         <p className={`layout-main ${styles.note}`}>{S.note}</p>

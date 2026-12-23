@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './live';
 
 import { expectAccessible } from './a11y';
 import { entries } from './content';
@@ -297,6 +297,8 @@ test.describe('the way back to a filtered list', () => {
     expect(await page.evaluate(() => window.scrollY)).toBeLessThan(y + 40);
 
     // Browser Back does the same.
+    // Let Firefox deliver the restored position's scroll event before following the link again.
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await essays.nth(4).dispatchEvent('click');
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await page.goBack();

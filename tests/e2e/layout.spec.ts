@@ -12,6 +12,19 @@ const readingLine = (page: Page) => page.evaluate(() => parseFloat(getComputedSt
 test.describe('scroll position', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
+  test('a reload through the redirect GitHub Pages adds keeps a page reached by a link in place', async ({ page }) => {
+    await page.route(/\/writing\/[a-z0-9-]+$/, (route) => route.fulfill({ status: 301, headers: { location: `${new URL(route.request().url()).pathname}/` } }));
+    await page.goto('/writing');
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+    await page.locator('main section a[href^="/writing/"]').first().click();
+    await expect(page.locator('[data-article-body]')).toBeVisible();
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1500);
+    await page.reload();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1500);
+  });
+
   test('a reload returns to the same place', async ({ page }) => {
     await page.goto(ESSAY);
     await page.mouse.wheel(0, 3000);
@@ -54,5 +67,61 @@ test.describe('section links', () => {
       await warm.waitForTimeout(1500);
       expect(await headingTop(warm, id)).toBe(line);
     });
+  }
+});
+
+test('an address opened afresh starts in its own place, and a reload or Back keeps the old one', async ({ page }) => {
+  const y = () => page.evaluate(() => window.scrollY);
+  const scrollTo = async (top: number) => {
+    // Positions are recorded only once React has taken the page over.
+    await page.waitForFunction(() => !window.earlyInput);
+    await expect.poll(() => page.evaluate((t) => { window.scrollTo(0, t); return window.scrollY; }, top)).toBe(top);
+    // Positions are written 400 ms after the last scroll, or as the page is left.
+    await page.waitForTimeout(500);
+  };
+  await page.goto('/about');
+  await scrollTo(900);
+  await page.goto('/projects/switchyard');
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  expect(await y()).toBe(0);
+  await scrollTo(600);
+  await page.reload();
+  await expect.poll(y).toBe(600);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect.poll(y).toBe(900);
+  await page.goto('/about');
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  // A shared section link still goes to its section.
+  await page.goto('/work/maverick-iq?section=tradeoffs-and-limitations');
+  await expect(page.locator('#tradeoffs-and-limitations')).toBeInViewport();
+});
+
+test('large text keeps navigation and contribution tables within the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const url of ['/projects', '/topics/agentic-ai']) {
+    await page.goto(url);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('button', { name: 'Search' })).toBeInViewport({ ratio: 1 });
+    await expect(header.getByRole('button', { name: 'Menu' })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('main table').first()).toBeVisible();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+});
+
+test('the static error page provides a way home without scripts', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await page.goto('/404.html');
+    const home = page.getByRole('link', { name: 'Return to the homepage' });
+    await expect(home).toHaveAttribute('href', '/');
+    await expect(home).toBeVisible();
+  } finally {
+    await page.close();
   }
 });

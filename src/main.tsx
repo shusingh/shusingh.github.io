@@ -13,19 +13,22 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import { App } from './App';
+import { openTimelineYears } from './features/timeline/openYears';
+import { keepHistoryState } from './lib/keepHistoryState';
 import { initClarity } from './lib/clarity';
 import { installGrainTexture } from './lib/grain-texture';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root was not found.');
 
+keepHistoryState();
 installGrainTexture();
 initClarity();
 
-const app = (
+const app = (overStatic = false) => (
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <App overStatic={overStatic} />
     </BrowserRouter>
   </StrictMode>
 );
@@ -38,8 +41,10 @@ if (root.dataset.route === route && route !== location.pathname) {
 }
 const params = new URLSearchParams(location.search);
 const personalised = ['q', 'tag', 'type', 'kind', 'domain', 'tech', 'sort', 'timeline', 'view'].some((key) => params.has(key));
-if (root.dataset.route === route && !personalised && route !== '/saved') {
-  hydrateRoot(root, app);
+// The static timeline has all years collapsed. A restored history entry may have expanded years.
+const expanded = route === '/about' && openTimelineYears(history.state?.usr).length > 0;
+if (root.dataset.route === route && !personalised && !expanded && route !== '/saved') {
+  hydrateRoot(root, app());
 } else {
-  createRoot(root).render(app);
+  createRoot(root).render(app(root.dataset.route === route));
 }

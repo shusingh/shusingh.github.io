@@ -45,7 +45,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@container site-header (max-width: max(860px, 53.75rem)) {
   .button {
     margin-left: auto;
     /* Sits closer to the menu button than the header's usual gap. */
@@ -61,7 +61,7 @@
 }
 
 /* Phones keep the icon beside the menu button; the label stays the button's accessible name. */
-@media (max-width: 520px) {
+@container site-header (max-width: max(520px, 32.5rem)) {
   .button {
     justify-content: center;
     min-width: 44px;
@@ -80,7 +80,7 @@
 }
 
 /* The header's gap tightens to 12px here; keep 8px between the search and menu circles so their rings stay apart. */
-@media (max-width: 389px) {
+@container site-header (max-width: max(389px, 24.3125rem)) {
   .button {
     margin-right: calc(var(--s-2) - 12px);
   }

@@ -3,6 +3,7 @@
  * the browser scroll the page to "reveal" them (with the root's scroll padding, a sticky one did).
  */
 .header {
+  container: site-header / inline-size;
   position: fixed;
   top: 0;
   left: 0;
@@ -53,7 +54,7 @@
 }
 
 /* On narrow phones the menu is an icon button like search beside it; its label stays for screen readers. */
-@media (max-width: 389px) {
+@container site-header (max-width: max(389px, 24.3125rem)) {
   .inner {
     gap: 12px;
   }
@@ -75,9 +76,9 @@
   }
 }
 
-@media (max-width: 339px) {
+@container site-header (max-width: max(339px, 21.1875rem)) {
   .name {
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 5.5cqi);
   }
 }
 
@@ -292,7 +293,7 @@
   font-size: var(--fs-body);
 }
 
-@media (max-width: 860px) {
+@container site-header (max-width: max(860px, 53.75rem)) {
   .nav {
     display: none;
   }

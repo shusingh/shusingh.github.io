@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 
+import { useEarlyValue } from '@/lib/early';
+
 import styles from './Filters.module.css';
 
 interface SearchFieldProps {
@@ -17,6 +19,7 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, onC
   const id = useId();
   const own = useRef<HTMLInputElement>(null);
   const input = inputRef ?? own;
+  useEarlyValue(input, label, value, onChange);
   return (
     <div className={styles.search} data-search-field="">
       <label htmlFor={id} className="visually-hidden">
@@ -127,13 +130,15 @@ interface SelectProps {
 /** A labelled native select laid out like a row of chips, for a single choice from a list too long for chips. */
 export function Select({ label, anyLabel, options, value, onChange }: SelectProps) {
   const id = useId();
+  const select = useRef<HTMLSelectElement>(null);
+  useEarlyValue(select, label, value, onChange);
   return (
     <div className={styles.group}>
       <label htmlFor={id} className={styles.groupLabel}>
         {label}
       </label>
       <div className={styles.selectWrap}>
-        <select id={id} className={styles.select} value={value} onChange={(e) => onChange(e.target.value)} data-active={value ? 'true' : undefined}>
+        <select ref={select} id={id} className={styles.select} value={value} onChange={(e) => onChange(e.target.value)} data-active={value ? 'true' : undefined}>
           <option value="">{anyLabel}</option>
           {options.map((o) => (
             <option key={o.value} value={o.value} disabled={o.count === 0 && value !== o.value}>

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import { SiteLayout } from '@/components/Layout/SiteLayout';
@@ -31,15 +31,17 @@ const TopicsPage = lazy(() => import('@/features/discovery/TopicsPage').then((m)
 const TopicPage = lazy(() => import('@/features/discovery/TopicPage').then((m) => ({ default: m.TopicPage })));
 const SavedPage = lazy(() => import('@/features/saved/SavedPage').then((m) => ({ default: m.SavedPage })));
 
-export function App() {
+const loading = (
+  <main className="container" role="status">
+    Loading…
+  </main>
+);
+
+/** `overStatic`: this replaces a static copy of the same page, which stays in use until the page's own code is here. */
+export function App({ overStatic = false }: { overStatic?: boolean }) {
+  const Boundary = overStatic ? Fragment : Suspense;
   return (
-    <Suspense
-      fallback={
-        <main className="container" role="status">
-          Loading…
-        </main>
-      }
-    >
+    <Boundary {...(overStatic ? {} : { fallback: loading })}>
       <Routes>
         {/* The lab page tunes the particle field on its own; development server only. */}
         {import.meta.env.DEV ? <Route path="/lab" element={<LabPage />} /> : null}
@@ -61,6 +63,6 @@ export function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </Suspense>
+    </Boundary>
   );
 }

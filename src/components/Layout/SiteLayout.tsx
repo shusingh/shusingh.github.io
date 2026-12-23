@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { Footer } from '@/components/Footer/Footer';
 import { Header } from '@/components/Header/Header';
 import { SearchRoot } from '@/features/search/SearchRoot';
+import { replayEarlyInput } from '@/lib/early';
 import { holdInView, onAnchorClick } from '@/lib/scroll';
 import { useInPageHref } from '@/lib/useInPageHref';
 
@@ -30,6 +31,16 @@ function loadPositions(): Map<string, number> {
 }
 
 const positions = loadPositions();
+
+/**
+ * The router gives every page opened directly the same key, "default", so those are told apart by address. Opening an
+ * address afresh is a new visit: only a reload, or Back from another site, returns to the old position.
+ */
+const entryOf = (key: string, address: string) => (key === 'default' ? `default ${address}` : key);
+if (typeof window !== 'undefined') {
+  const [opened] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (opened?.type === 'navigate') positions.delete(entryOf('default', (window.location.pathname.replace(/\/$/, '') || '/') + window.location.search));
+}
 if (typeof history !== 'undefined' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 let pendingWrite = 0;
@@ -58,14 +69,19 @@ function decode(hash: string): string {
 
 export function SiteLayout() {
   const location = useLocation();
-  const { pathname, hash, key, search } = location;
+  const { pathname, hash, search } = location;
+  const key = entryOf(location.key, pathname + search);
   const navigation = useNavigationType();
   const main = useRef<HTMLElement>(null);
   const shown = useRef(pathname);
   const spot = useRef({ pathname, hash });
+  const arriving = useRef(true);
   const skipHref = useInPageHref('main');
   // Stops keeping an explicit section in view once the next navigation happens.
   const release = useRef<() => void>(() => {});
+
+  // This runs after the effects of everything on the page, so every control is ready.
+  useEffect(replayEarlyInput, []);
 
   // Remember how far down each page was, so Back returns to the same place. Only real scroll events record a
   // position. The listener moves to the new history entry in the layout phase, before the new page scrolls
@@ -94,6 +110,8 @@ export function SiteLayout() {
       return;
     }
     release.current();
+    const arrived = arriving.current;
+    arriving.current = false;
     // An explicit destination: a #fragment, or ?section=<heading id> (the shareable section links).
     const section = new URLSearchParams(search).get('section');
     const targetId = hash ? decode(hash) : section;
@@ -103,6 +121,12 @@ export function SiteLayout() {
     else if (target) {
       target.scrollIntoView();
       release.current = holdInView(target);
+    } else if (arrived) {
+      // The static page could already be scrolled, so the reader stays where they have got to.
+      if (window.scrollY) {
+        positions.set(key, window.scrollY);
+        persistPositions();
+      }
     } else window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     if (shown.current === pathname) return;
     shown.current = pathname;

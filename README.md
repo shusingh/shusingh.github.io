@@ -57,7 +57,7 @@ Vite builds the catalogue from MDX frontmatter and heading ids. Article componen
 - `dist/sitemap.xml`, covering every page, topic collection and entry;
 - `dist/rss.xml`, the essays feed (see RSS);
 - `dist/og/*.png`, one Open Graph image per entry and a default, drawn with Satori and resvg in the site's palette;
-- a static `index.html` per route with the page body, title, description, canonical URL and social tags. React hydrates the default views. Filtered URLs, alternate views and the private `/saved` page (marked `noindex`) render on the client.
+- a static `index.html` per route with the page body, title, description, canonical URL and social tags. React hydrates the default views. Filtered URLs, alternate views and the private `/saved` page (marked `noindex`) render on the client. Input made while the page loads is replayed when its controls are ready.
 
 `public/404.html` sends any other path back into the app, which restores it, so deep links work on GitHub Pages.
 
@@ -74,7 +74,7 @@ All in `src/data/`, typed by `src/data/types.ts` and checked by `src/data/__test
 
 - **Search.** The header's Search button, or Command+K (macOS) and Control+K. Searches titles, topics, technologies, aliases, summaries, headings and the full text of every entry, with typo tolerance on longer words; short terms such as Go, AI and RAG match whole words only. Results are grouped by type; a heading match opens that section. With an empty field it offers Saved, Topics, recent searches and articles to continue.
 - **Related work.** "Continue exploring" at the end of each entry: editorial links first, then entries that share a topic or technology, plus links to the entry's topics.
-- **Topics.** `/topics` and `/topics/<slug>` (for example `/topics/retrieval-systems`), filterable by type with `?type=work|projects|writing`.
+- **Topics.** `/topics` and `/topics/<slug>` (for example `/topics/retrieval-systems`), filterable by type with `?type=work|projects|writing`. The optional map at `/topics?view=map` links related entries and keeps the selected topic and entry in the URL.
 - **Work filters.** `/work` has search, domain and technology filters and order (`/work?tech=Python&sort=oldest`). Projects and Writing keep their search and filters; all list state lives in the URL, and an entry's back link returns to the filtered list and its scroll position.
 - **Profile.** `/overview` collects four work outcomes, three projects, contact details and the résumé links.
 - **Case study overviews.** Each case study offers Overview and Full case study (`/work/maverick-iq?view=overview`).

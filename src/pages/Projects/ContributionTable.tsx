@@ -43,51 +43,53 @@ interface ContributionTableProps {
  */
 export function ContributionTable({ items }: ContributionTableProps) {
   return (
-    <table className={styles.table}>
-      <caption className="visually-hidden">{S.table.caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col" className={styles.project}>
-            {S.table.project}
-          </th>
-          <th scope="col">{S.table.change}</th>
-          <th scope="col" className={styles.stateCell}>
-            {S.table.status}
-          </th>
-          <th scope="col" className={styles.year}>
-            {S.table.year}
-          </th>
-          <th scope="col" className={styles.pr}>
-            {S.table.pr}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map(({ p, note }) => (
-          <tr key={p.slug}>
-            <td className={styles.project}>{p.upstream}</td>
-            <th scope="row" className={styles.change}>
-              <PondPrint slug={p.slug} kind="contribution" />
-              <span className={styles.upstreamInline}>{p.upstream}</span>
-              <Link to={`/projects/${p.slug}`} className={styles.link}>
-                {change(p.title)}
-              </Link>
-              {note ? <span className={styles.note}>{note}</span> : null}
-              <span className={styles.metaInline}>
-                <State p={p} />
-                <PullRequest p={p} />
-              </span>
+    <div className={styles.wrap}>
+      <table className={styles.table}>
+        <caption className="visually-hidden">{S.table.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={styles.project}>
+              {S.table.project}
             </th>
-            <td className={styles.stateCell}>
-              <State p={p} />
-            </td>
-            <td className={styles.year}>{p.year}</td>
-            <td className={styles.pr}>
-              <PullRequest p={p} />
-            </td>
+            <th scope="col">{S.table.change}</th>
+            <th scope="col" className={styles.stateCell}>
+              {S.table.status}
+            </th>
+            <th scope="col" className={styles.year}>
+              {S.table.year}
+            </th>
+            <th scope="col" className={styles.pr}>
+              {S.table.pr}
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {items.map(({ p, note }) => (
+            <tr key={p.slug}>
+              <td className={styles.project}>{p.upstream}</td>
+              <th scope="row" className={styles.change}>
+                <PondPrint slug={p.slug} kind="contribution" />
+                <span className={styles.upstreamInline}>{p.upstream}</span>
+                <Link to={`/projects/${p.slug}`} className={styles.link}>
+                  {change(p.title)}
+                </Link>
+                {note ? <span className={styles.note}>{note}</span> : null}
+                <span className={styles.metaInline}>
+                  <State p={p} />
+                  <PullRequest p={p} />
+                </span>
+              </th>
+              <td className={styles.stateCell}>
+                <State p={p} />
+              </td>
+              <td className={styles.year}>{p.year}</td>
+              <td className={styles.pr}>
+                <PullRequest p={p} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

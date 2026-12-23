@@ -67,14 +67,24 @@ export function bindSound(el: HTMLButtonElement | null) {
     }
   }
   button.addEventListener('click', switchMusic);
-  new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     fade();
-  }).observe(stage);
-  document.addEventListener('visibilitychange', fade);
-  window.addEventListener('pagehide', () => {
-    void audio?.suspend();
   });
+  observer.observe(stage);
+  document.addEventListener('visibilitychange', fade);
+  const suspend = () => void audio?.suspend();
+  window.addEventListener('pagehide', suspend);
   window.addEventListener('pageshow', fade);
   reflect();
+
+  return () => {
+    observer.disconnect();
+    button.removeEventListener('click', switchMusic);
+    document.removeEventListener('visibilitychange', fade);
+    window.removeEventListener('pagehide', suspend);
+    window.removeEventListener('pageshow', fade);
+    visible = false;
+    fade();
+  };
 }

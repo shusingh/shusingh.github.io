@@ -39,6 +39,36 @@
         }
       })();
     </script>
+    <script>
+      // Keeps typing, button presses and the search shortcut until the page is live; src/lib/early.ts applies them.
+      (function () {
+        var early = (window.earlyInput = { events: [], fields: {}, focus: '' });
+        var types = ['click', 'input', 'focusin', 'keydown'];
+        function labelOf(field) {
+          return field.labels && field.labels[0] ? field.labels[0].textContent : '';
+        }
+        function record(event) {
+          var target = event.target;
+          if (!(target instanceof Element)) return;
+          if (event.type === 'input') early.fields[labelOf(target)] = target.value;
+          else if (event.type === 'focusin') early.focus = labelOf(target);
+          else if (event.type === 'click') {
+            if (!target.closest('input, label')) early.focus = '';
+            if (target.closest('button')) early.events.push({ event: event, buttons: document.querySelectorAll('button') });
+          } else if (
+            (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey &&
+            (event.code === 'KeyK' || event.key.toLowerCase() === 'k') && !target.closest('input, select, textarea')
+          ) {
+            event.preventDefault();
+            early.events.push({ event: event, buttons: [] });
+          }
+        }
+        early.stop = function () {
+          types.forEach(function (type) { document.removeEventListener(type, record, true); });
+        };
+        types.forEach(function (type) { document.addEventListener(type, record, true); });
+      })();
+    </script>
     <noscript>
       <style>
         button, [data-hero-art], [data-search-field], [data-filter-panel], [data-save-toggle] { display: none !important; }

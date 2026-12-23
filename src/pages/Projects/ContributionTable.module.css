@@ -1,3 +1,8 @@
+.wrap {
+  container: contributions / inline-size;
+  min-width: 0;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -133,7 +138,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@container contributions (max-width: 39rem) {
   .table thead,
   .project,
   .stateCell,
