@@ -45,7 +45,7 @@ Set `draft: true` to keep an entry out of the site, the search index and the fee
 | `src/catalog/` | The content catalogue: one record per published entry with a stable id (`work:maverick-iq`, `projects:roundhouse`, `writing:four-queues-one-gpu`), built from the frontmatter, the build-time heading and text index, and `src/data`. |
 | `src/data/` | Reviewable datasets keyed by entry id (see Datasets). |
 | `src/particles/` | The hero field (`engine.ts`, forms in `forms/`), the entry miniatures, the shoreline under the footer and the motif painter. |
-| `src/effects/` | The pointer grains, the name gathering on the home page and the full-screen hero. |
+| `src/effects/` | The Angles pointer, the name gathering on the home page and the full-screen hero. |
 | `src/styles/` | Tokens (`tokens.css`, the one source of colour, type and spacing), the page grid and print rules (`base.css`). |
 | `scripts/` | Build steps: postbuild outputs, OG images, diagrams, stills, theme sync. |
 | `tests/e2e/` | Playwright journeys and the all-routes sweep. |

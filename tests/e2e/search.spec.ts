@@ -336,7 +336,7 @@ test.describe('global search', () => {
     }
   });
 
-  test('the pointer grains follow a dialog opened and closed by click, without the mouse moving', async ({ page }) => {
+  test('the pointer angles follow a dialog opened and closed by click, without the mouse moving', async ({ page }) => {
     const button = page.getByRole('banner').getByRole('button', { name: 'Search' });
     const box = (await button.boundingBox())!;
     const layer = () =>
@@ -345,12 +345,12 @@ test.describe('global search', () => {
         return { parent: el?.parentElement?.tagName ?? 'none', open: (el?.parentElement as HTMLDialogElement | null)?.open ?? null, shown: document.documentElement.hasAttribute('data-fireflies') };
       });
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    test.skip(!(await layer()).shown, 'The grains only run with a fine pointer and motion allowed.');
+    test.skip(!(await layer()).shown, 'The angles only run with a fine pointer and motion allowed.');
     await page.mouse.down();
     await page.mouse.up();
     await expect(dialog(page)).toBeVisible();
     await expect.poll(layer).toEqual({ parent: 'DIALOG', open: true, shown: true });
-    // Close by clicking its button, then keep the mouse still: the grains leave the closed dialog.
+    // Close by clicking its button, then keep the mouse still: the angles leave the closed dialog.
     const close = (await dialog(page).getByRole('button', { name: 'Close' }).boundingBox())!;
     await page.mouse.move(close.x + close.width / 2, close.y + close.height / 2);
     await page.mouse.down();
