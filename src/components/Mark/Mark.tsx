@@ -1,14 +1,18 @@
 import styles from './Mark.module.css';
 
-/**
- * The site's mark, "a grain at rest": an open book drawn as one stroke with a single vermilion grain resting
- * on it. Decorative; the link around it carries the name. The favicon (src/assets/favicon.svg) is the tab variant.
- */
+/** Bold Angles. The tab icon uses slightly heavier chevrons at small sizes. */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg className={`${styles.mark} ${className ?? ''}`} viewBox="0 0 32 32" width={26} height={26} aria-hidden="true">
-      <path d="M3 19.4 C9.6 19.4 11.2 23.9 16 23.9 S22.4 19.4 29 19.4" fill="none" stroke="var(--paper)" strokeWidth={2.7} strokeLinecap="round" />
-      <circle className={styles.grain} cx={16} cy={15.6} r={4.6} fill="var(--shu)" />
+      <path
+        d="M10 8.3 L2.9 16 L10 23.7 M22 8.3 L29.1 16 L22 23.7"
+        fill="none"
+        stroke="var(--paper)"
+        strokeWidth={3.05}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={16} cy={16} r={4.65} fill="var(--shu)" />
     </svg>
   );
 }
