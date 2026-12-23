@@ -79,7 +79,7 @@ export function HomePage() {
           </div>
           <div className={styles.outcomes}>
             {outcomes.slice(0, 3).map(({ slug, metric, label }) => (
-              <Link key={slug} to={`/work/${slug}?view=overview`}>
+              <Link key={slug} to={`/work/${slug}`}>
                 <span>{metric}</span>
                 {label}
               </Link>

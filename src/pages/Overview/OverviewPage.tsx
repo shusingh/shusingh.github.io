@@ -57,7 +57,7 @@ export function OverviewPage() {
         <h2>At Amazon</h2>
         <div className={styles.results}>
           {outcomes.map(({ slug, metric, label, detail }) => (
-            <Link key={slug} to={`/work/${slug}?view=overview`} className={styles.result}>
+            <Link key={slug} to={`/work/${slug}`} className={styles.result}>
               <span className={styles.number}>{metric}</span>
               <span className={styles.heading}>
                 {label} <Arrow />

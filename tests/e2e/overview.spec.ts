@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test';
 
+for (const route of ['/', '/overview', '/work']) {
+  test(`case study links on ${route} open the full article`, async ({ page }) => {
+    await page.goto(route);
+    const links = page.locator('main a[href^="/work/"]');
+    await expect(links.first()).toBeVisible();
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('href', /^\/work\/[a-z0-9-]+$/);
+    }
+    await links.first().click();
+    await expect(page.getByRole('link', { name: 'Full case study', exact: true })).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('[data-article-body] h2[id]').first()).toBeVisible();
+  });
+}
+
 test.describe('static delivery', () => {
   test.use({ javaScriptEnabled: false });
 
