@@ -1,4 +1,4 @@
-var Vt=Object.defineProperty;var Ut=(p,t,s)=>t in p?Vt(p,t,{enumerable:!0,configurable:!0,writable:!0,value:s}):p[t]=s;var r=(p,t,s)=>Ut(p,typeof t!="symbol"?t+"":t,s);import{a9 as A,aa as nt,ab as qt,ac as wt,ad as q,ae as Ot}from"./index-BO0Kpv_c.js";import{S as _t,P as Nt,W as Gt,a as Ht,C as Wt,O as Qt,b as jt,B as Kt,c as Yt,d as $t,D as Xt}from"./three-BMH4t-TA.js";import"./react-CczJLiP0.js";const Jt=`
+var Vt=Object.defineProperty;var Ut=(p,t,s)=>t in p?Vt(p,t,{enumerable:!0,configurable:!0,writable:!0,value:s}):p[t]=s;var r=(p,t,s)=>Ut(p,typeof t!="symbol"?t+"":t,s);import{a9 as A,aa as nt,ab as qt,ac as wt,ad as q,ae as Ot}from"./index-DpmQSiHp.js";import{S as _t,P as Nt,W as Gt,a as Ht,C as Wt,O as Qt,b as jt,B as Kt,c as Yt,d as $t,D as Xt}from"./three-BMH4t-TA.js";import"./react-CczJLiP0.js";const Jt=`
 attribute vec3 aColorA;
 attribute vec3 aColorB;
 attribute float aSizeA;
