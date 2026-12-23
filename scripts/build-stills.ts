@@ -3,7 +3,7 @@
  * src/particles/stills.json, which the animated miniatures read so the poster and the live scene match.
  *
  *   npx tsx scripts/build-stills.ts            render entries that have no still yet
- *   npx tsx scripts/build-stills.ts --all      re-render every entry and report any still whose bytes change
+ *   npx tsx scripts/build-stills.ts --all      re-render every entry and the shoreline
  *
  * An entry's motif comes from the lists in src/particles/motifs.js (add a new slug to the list that suits it);
  * its seed is the first four bytes of the SHA-256 of its slug. Rendering uses the site's own 2D renderer in
@@ -18,7 +18,7 @@ import sharp from 'sharp';
 import { createServer } from 'vite';
 
 import { slugOf } from '../src/catalog/extract';
-import { motifs, paint } from '../src/particles/motifs.js';
+import { motifs } from '../src/particles/motifs.js';
 
 const root = process.cwd();
 const manifestPath = path.join(root, 'src/particles/stills.json');
@@ -34,13 +34,17 @@ interface Still {
 }
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, Still>;
-const kindOf = new Map(Object.entries(motifs as Record<string, string>).flatMap(([kind, slugs]) => slugs.split(' ').map((slug) => [slug, kind] as const)));
+const kindOf = new Map(
+  Object.entries(motifs as Record<string, string>).flatMap(([kind, slugs]) =>
+    slugs.split(' ').map((slug) => [slug, kind] as const)
+  )
+);
 
 const slugs = ['work', 'projects', 'writing'].flatMap((section) =>
   readdirSync(path.join(root, 'content', section))
     .filter((f) => f.endsWith('.mdx'))
     .map((f) => slugOf(readFileSync(path.join(root, 'content', section, f), 'utf8')))
-    .filter((slug): slug is string => Boolean(slug)),
+    .filter((slug): slug is string => Boolean(slug))
 );
 const missingMotif = slugs.filter((slug) => !kindOf.has(slug));
 if (missingMotif.length) {
@@ -58,6 +62,7 @@ if (!todo.length) {
 const server = await createServer({
   configFile: false,
   appType: 'custom',
+  optimizeDeps: { noDiscovery: true },
   root,
   server: { host: '127.0.0.1', port, strictPort: true, watch: null },
   logLevel: 'error',
@@ -69,13 +74,33 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/src/particles/render-2d.ts`);
   await page.evaluate(async () => {
-    const w = window as unknown as { Renderer: unknown };
-    w.Renderer = (await import(/* @vite-ignore */ '/src/particles/render-2d.ts')).CanvasRenderer;
+    const font = new FontFace(
+      'M PLUS 1 Code',
+      'url(/node_modules/@fontsource/m-plus-1-code/files/m-plus-1-code-latin-500-normal.woff2)',
+      { weight: '500' }
+    );
+    document.fonts.add(await font.load());
+
+    Object.assign(window, {
+      still: (await import(/* @vite-ignore */ '/src/particles/motifs.js')).still,
+      shoreStill: (await import(/* @vite-ignore */ '/src/particles/shore.js')).shoreStill,
+    });
   });
+  if (all) {
+    const layer = Buffer.from((await page.evaluate('window.shoreStill()')) as string, 'base64');
+    const shore = await sharp('public/banks.webp')
+      .composite([{ input: layer }])
+      .webp({ quality: 88 })
+      .toBuffer();
+    writeFileSync(path.join(root, 'public/shore.webp'), shore);
+  }
   for (const slug of todo) {
     const kind = kindOf.get(slug)!;
     const seed = createHash('sha256').update(slug).digest().readUInt32BE();
-    const png = Buffer.from(await page.evaluate(`(${paint.toString()})(${JSON.stringify(kind)}, ${seed}, window.Renderer)`) as string, 'base64');
+    const png = Buffer.from(
+      (await page.evaluate(`window.still(${JSON.stringify(kind)}, ${seed})`)) as string,
+      'base64'
+    );
     let quality = 88;
     let webp: Buffer;
     do {

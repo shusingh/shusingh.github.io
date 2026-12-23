@@ -1,3 +1,5 @@
+import { CanvasRenderer, thin } from "./render-2d";
+
 // Motifs follow each subject, including the five upstream contributions.
 export const motifs = {
   lantern:
@@ -20,7 +22,7 @@ export const motifs = {
   shoal:
     "rag-platform agentic-systems-basics hybrid-retrieval-bm25-knn-tradeoffs",
 };
-export function paint(kind, seed, Renderer) {
+export function paint(kind, seed) {
   const pos = [],
     colors = [],
     alphas = [];
@@ -264,12 +266,19 @@ export function paint(kind, seed, Renderer) {
       }
       break;
   }
-  if (!Renderer) return { pos, colors, alphas, offset, scale };
+  // The air and water must sit well behind the subject, even at thumbnail size.
+  for (let i = 0; i < 4200; i++) alphas[i] *= i % 4 === 0 ? 0.29 : 0;
+  for (let i = 4200; i < 6504; i++) alphas[i] *= 0.54;
+  const scene = thin(pos, colors, alphas, 0.035 * scale);
+  return { ...scene, offset, scale };
+}
+
+export function still(kind, seed) {
+  const { pos, colors, alphas } = paint(kind, seed);
   const canvas = document.createElement("canvas"),
-    renderer = new Renderer(canvas);
-  renderer.resize(720, 280, 2, 1, 1.2);
-  renderer.setLook(colors, colors, null, null, new Float32Array(alphas.length));
-  renderer.render(pos, alphas, alphas.length, 0, 0);
+    renderer = new CanvasRenderer(canvas, colors);
+  renderer.resize(720, 280, 2, 1);
+  renderer.render(pos, alphas, 0);
   const ctx = canvas.getContext("2d");
   ctx.globalCompositeOperation = "destination-over";
   const wash = ctx.createRadialGradient(720, 246, 10, 720, 246, 760);
@@ -277,6 +286,5 @@ export function paint(kind, seed, Renderer) {
   wash.addColorStop(1, "#091a1c");
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, 1440, 560);
-  renderer.dispose();
   return canvas.toDataURL().split(",")[1];
 }

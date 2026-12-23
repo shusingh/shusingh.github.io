@@ -51,7 +51,7 @@ function Section({ id, title, meta, link, compact, children }: SectionProps) {
 
 export function HomePage() {
   usePageMeta();
-  // The name gathers from grains once per session (src/effects/name.ts); the heading stays in the document.
+  // The name gathers from symbols once per session (src/effects/name.ts); the heading stays in the document.
   useLayoutEffect(gatherName, []);
   const workHref = useInPageHref('work');
   const featuredWork = workEntries.filter((e) => e.frontmatter.featured).slice(0, 3);
@@ -96,7 +96,7 @@ export function HomePage() {
         </div>
         <div data-hero-art="" className={styles.heroArt}>
           <div className={styles.glow} aria-hidden="true" />
-          <ParticleField forms={FORMS} className={styles.field} />
+          <ParticleField skipIntro forms={FORMS} className={styles.field} />
         </div>
       </section>
 

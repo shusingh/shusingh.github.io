@@ -18,8 +18,8 @@ function sceneFor(slug) {
 export function mountMiniature(root) {
   return mountScene(root, (canvas) => {
     const { kind, seed } = sceneFor(root.dataset.slug);
-    const { pos, colors, alphas, offset, scale } = paint(kind, seed);
-    const renderer = new CanvasRenderer(canvas);
+    const { pos, colors, alphas, indices, offset, scale } = paint(kind, seed);
+    const renderer = new CanvasRenderer(canvas, colors);
     const count = alphas.length,
       xyz = new Float32Array(pos.length),
       opacity = new Float32Array(count);
@@ -29,7 +29,6 @@ export function mountMiniature(root) {
       pos[i * 3 + 1] /= scale;
       phase[i] = (i * 2.399963) % 6.28318;
     }
-    renderer.setLook(colors, colors, null, null, new Float32Array(count));
     const wake = createWake(canvas, count);
     const flutter = kind === "dragonfly",
       wind = kind === "reeds" || kind === "feather",
@@ -43,8 +42,8 @@ export function mountMiniature(root) {
           a = phase[i],
           x = pos[k],
           y = pos[k + 1];
-        const dust = i < 4200,
-          water = i >= 4200 && i < 6504;
+        const dust = indices[i] < 4200,
+          water = !dust && indices[i] < 6504;
         const gather = Math.max(0, 1 - t / (0.76 + 0.1 * a)) ** 2;
         const stray = i % 37 === 0 ? 0.078 : 0.007;
         const wave = Math.sin(t * 1.65 + x * 3.2 + y * 4);
@@ -77,17 +76,16 @@ export function mountMiniature(root) {
           alphas[i] * (0.92 + 0.23 * Math.sin(t * 1.5 + a) + 0.095 * wave);
       }
       wake.step(xyz, dt);
-      renderer.render(xyz, opacity, count, t, 0);
+      renderer.render(xyz, opacity, t);
     }
     return {
       render,
       resize(w, h) {
-        renderer.resize(w, h, Math.min(devicePixelRatio, 2), 1.06, 1.16);
+        renderer.resize(w, h, Math.min(devicePixelRatio, 2), 1.06);
       },
       leave: wake.leave,
       dispose() {
         wake.dispose();
-        renderer.dispose();
       },
     };
   });

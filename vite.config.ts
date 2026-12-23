@@ -105,7 +105,6 @@ export default defineConfig({
       output: {
         manualChunks(id: string) {
           const normalizedId = id.replace(/\\/g, '/');
-          if (normalizedId.includes('node_modules/three')) return 'three';
           if (normalizedId.includes('node_modules/react') || normalizedId.includes('node_modules/scheduler')) return 'react';
           return undefined;
         },

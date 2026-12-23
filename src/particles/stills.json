@@ -2,295 +2,295 @@
   "maverick-iq": {
     "kind": "lantern",
     "seed": 498087097,
-    "bytes": 57716,
-    "hash": "5cd9cf920257642f96ea4ec19eb33189dc601a5d80e26ebb0c6b81dc0f1d2bf4"
+    "bytes": 53406,
+    "hash": "5ca531491b676829b6caa72b58d1a6d9488f28b9efa9495c905b40c474d7fa66"
   },
   "verification-is-the-new-bottleneck": {
     "kind": "lantern",
     "seed": 288826759,
-    "bytes": 53844,
-    "hash": "8e965e569e3526e8ceec22b21eb09fc42cd5881e506044249e58456a52224aa6"
+    "bytes": 57822,
+    "hash": "c6b8366f371ab6fcbd8d81f2bb9c8566a10339e0989379bb6f910b8ecbcfd16a"
   },
   "agentops-rag": {
     "kind": "lantern",
     "seed": 1369439364,
-    "bytes": 54742,
-    "hash": "adfe460b0d7030648e9fa5b7e8702fe674e2e08a54dc9a365695abaa029bd572"
+    "bytes": 58848,
+    "hash": "90c3b4fffa71da0a02d9723199cd6d1aebb0dcce7f5474db3dcdb250d5d7f4ea"
   },
   "hidden-engineering-behind-rag-citations": {
     "kind": "lantern",
     "seed": 1450761710,
-    "bytes": 51992,
-    "hash": "6c2188f4bea88b03f25047008a807fa106df6cc1b8cd55a586a9b3837bb08390"
+    "bytes": 56684,
+    "hash": "a24fcbd8424ec546f59ad10f9724fa0e6289eecd66818a9d36522d8259b1ca5f"
   },
   "giskard-oss": {
     "kind": "lantern",
     "seed": 2853106158,
-    "bytes": 51400,
-    "hash": "9a00eddc696e6d1c2ffafb818cc08a8a924370c1a1affa1d324680ae7b85c0de"
+    "bytes": 56216,
+    "hash": "8b6ac5d6423f839a5e17002dafa1a95c14e114736c1157da349b76e4dd725ab2"
   },
   "eu-dsa-pipeline": {
     "kind": "bridge",
     "seed": 3663198585,
-    "bytes": 50962,
-    "hash": "621a8fe7e94166583d69a5867a7dbf592ac457892dde18ef06bf5c5c5108c803"
+    "bytes": 47920,
+    "hash": "10f50eb600c3cffcf36265c6ab2a3f2c4d84a2a98121e18c5816fc41fefa9ce9"
   },
   "waymark": {
     "kind": "bridge",
     "seed": 4234040948,
-    "bytes": 54500,
-    "hash": "022c1d3a488c2a35a1c1cf4c0b878bc00a83d59146ad59f33bab74b2ec3a318d"
+    "bytes": 52814,
+    "hash": "fdefd336f5189114925033ee850d8a1a71efc94750ca6e3a2785b00fc2bc2b6f"
   },
   "typescript-at-the-api-boundary": {
     "kind": "bridge",
     "seed": 169706639,
-    "bytes": 51506,
-    "hash": "077df13d9b83bbebadcd8823d92c0fba7a9274af2b3ac606b0c6e5ec993f814a"
+    "bytes": 49846,
+    "hash": "d1155d17ec587b192a4cdc4151733bf314e4877aaa369b82d8d72f417b3d40db"
   },
   "hld-cross-team-review": {
     "kind": "bridge",
     "seed": 2639411643,
-    "bytes": 51002,
-    "hash": "3630f915b1cce10ce0d58f46899bb3a6fbe84e6d8204f078ee33b062bfe116f0"
+    "bytes": 47668,
+    "hash": "885248c5feae67e813fbc7cd1b9db97230d6295d9f967005a796060b5e16171a"
   },
   "dify": {
     "kind": "bridge",
     "seed": 3684953086,
-    "bytes": 51944,
-    "hash": "3ffd9775f8f82058b76976908302aa672b452e074c70cbe187e5d483ff811c5d"
+    "bytes": 49538,
+    "hash": "18f7e48d509449382ffe9149aad83bc601a31295fb2928d05dc2865ffcf0894f"
   },
   "zero-touch": {
     "kind": "ripple",
     "seed": 2017777026,
-    "bytes": 54670,
-    "hash": "4da15f2c7c750fb48fcedbffac0ab31232465bb77ad95ff6ef622a31283408df"
+    "bytes": 58932,
+    "hash": "5887d386a77415d2935becaab51e66aa610e2b5bb956dd42a8bb8a9515841565"
   },
   "distributed-rate-limiter": {
     "kind": "ripple",
     "seed": 96027804,
-    "bytes": 57618,
-    "hash": "ec4aaca997a0e4ee9d670797560469101d466a228eecfef033093ce84a719ccb"
+    "bytes": 49732,
+    "hash": "c5d38a6aab9596f3156b5030d47d3497e5ac6630ebb07f5755c550b04d8ed96d"
   },
   "idempotency-the-underloved-primitive": {
     "kind": "ripple",
     "seed": 2746599068,
-    "bytes": 58202,
-    "hash": "a691a3a62d927d100f4dc500898ed391d68e3202ed065620ebd9ef6d589318a3"
+    "bytes": 52228,
+    "hash": "a17a7f7d515a0c18b8ebb9254bdb04227c6e8a660e3d4d6486c9f1be0febb45c"
   },
   "error-isolation-batch-pipelines": {
     "kind": "ripple",
     "seed": 2671728830,
-    "bytes": 58072,
-    "hash": "33ddd66d519ae1a24982c9d35698129d1eae5d4233632db9fad72980a52c5907"
+    "bytes": 51402,
+    "hash": "7d1cf3c2d46362d80c6e4fea9bdf385f9e9853e5bb80ff94ab1bc586d9bac323"
   },
   "agent-replay": {
     "kind": "ripple",
     "seed": 3958263484,
-    "bytes": 59938,
-    "hash": "7ee16940284efb5a192718112a8512e66b6154e9d85651f4c35df96183725279"
+    "bytes": 53782,
+    "hash": "62497d63cef412d00c03cd8db279a0f05b461763a6e5f8b3b8f424ce449ccded"
   },
   "disco-ta": {
     "kind": "reeds",
     "seed": 2636826438,
-    "bytes": 59694,
-    "hash": "32ca4776d42c7229e57d111b0e5e26a5321d3342bed6b4bedd0f6b4b19113461"
+    "bytes": 51980,
+    "hash": "28065b80b5eedc4e07b2e2b1714c39033a6f5efe92a86aa0e53917f4966e4cbe"
   },
   "strands-multi-agent": {
     "kind": "reeds",
     "seed": 253018883,
-    "bytes": 56998,
-    "hash": "674e970a8ff84f39e6d92ed970454fcf49432aeb4e5ad83ee6b8f2d4ef750ee7"
+    "bytes": 51156,
+    "hash": "ffeaf7b078645a8d9a9232bd14ac3ea33956470a98a8efb2b16673e5ffaf2cc0"
   },
   "four-queues-one-gpu": {
     "kind": "reeds",
     "seed": 473434580,
-    "bytes": 51566,
-    "hash": "b4201f9dd78f6663aa0df969422aa8cb615a0a15a93514d57b2c5f6a9db1c6d2"
+    "bytes": 53350,
+    "hash": "41efdfce025697502f223eea849cdd3c958228d9069cc89e4303a7308f8677c9"
   },
   "human-feedback-is-not-a-chat-message": {
     "kind": "reeds",
     "seed": 2095630188,
-    "bytes": 58766,
-    "hash": "e25b8d639e6847a3446eb962058bc07bfecf4e3dbd6a2826b20a180f4508c64f"
+    "bytes": 49794,
+    "hash": "baf867e854ae9078205d78dec14934b7000e2be3c81578171e61076359bfeb27"
   },
   "markitdown": {
     "kind": "reeds",
     "seed": 2044369876,
-    "bytes": 59850,
-    "hash": "bb81c1c9c44beba9e77f09cff2e7fd952c72efbdbe3b91742ec9e6e2a059af74"
+    "bytes": 52346,
+    "hash": "c4434e914f47a559ed8e0fc3ccc116b6f6d3eb7ab0283e115acf0652abc556fb"
   },
   "switchyard": {
     "kind": "dragonfly",
     "seed": 1048992399,
-    "bytes": 55902,
-    "hash": "0d6d70685a536b92132f0859c8c7b58f2eea44bca0e1619b0e23d5c4a1d83b85"
+    "bytes": 56974,
+    "hash": "69d88fb6ee5d317f951659be534dfa04998b9650494dc26ef293f5f0794acbb3"
   },
   "rendering-50k-agent-spans-at-60fps": {
     "kind": "dragonfly",
     "seed": 2793208357,
-    "bytes": 52270,
-    "hash": "b59e25d7bd4b79c7893a70872afd0ba28f65f7df1fa9199d182b95ab0b1bc987"
+    "bytes": 50086,
+    "hash": "b73fe091ed53525e8cf562eb488a6e46c85785a8145246fd82b6a62ea8691d04"
   },
   "the-web-is-being-rebuilt-for-agents": {
     "kind": "dragonfly",
     "seed": 3926422428,
-    "bytes": 55640,
-    "hash": "7e9a6abdd38e97fe910b08202447a6715178646606aba30b6512b004ba4e0e33"
+    "bytes": 55660,
+    "hash": "730a349d60f3ca9d933819b545bde65780ed8ea2d6ef7586fbf8c4addc2bb8ee"
   },
   "agent-framework": {
     "kind": "dragonfly",
     "seed": 3325473187,
-    "bytes": 50964,
-    "hash": "153d884bdd137a06f8b04f6c447b62b2b03c6c0272ee703ac54bcb58a9ad0794"
+    "bytes": 53480,
+    "hash": "c8dc12748847798bc2f9688994695aae205ba1532b8d6a0e151fc6a1d1c29654"
   },
   "roundhouse": {
     "kind": "lotus",
     "seed": 4032812674,
-    "bytes": 56866,
-    "hash": "2c01ca3ac4805beb098e232fc874b3d97496140f69f2b4d5fe7c31be1f021a29"
+    "bytes": 57786,
+    "hash": "2b69e5b381bb5531fc1ffa2ae9114e031174e914bc19f4dbde54a7a6d9f8fa98"
   },
   "jotdown-live-markdown-sticky-notes": {
     "kind": "lotus",
     "seed": 819665493,
-    "bytes": 56868,
-    "hash": "e0ca70e3c5a5a09e1f32747cff1f61c6c9bb03cf1c4e2ffb71947db8b0b2032a"
+    "bytes": 57608,
+    "hash": "10c8fe9047369dd97078934d6ccfec2e3d5e876ec6538ce80140a0cdb138323c"
   },
   "schema-problem-llm-outputs": {
     "kind": "lotus",
     "seed": 2996307252,
-    "bytes": 59406,
-    "hash": "4b5bd7ab581215331747039d8a49c2835955d4db1855fd452329b9a1ed576981"
+    "bytes": 55770,
+    "hash": "5c5bd27b8e53d7b31c416d5d86d10f979363dddc9a714d98f66956958aa67924"
   },
   "one-line": {
     "kind": "moon",
     "seed": 844851695,
-    "bytes": 59550,
-    "hash": "5b4ec8b539a72a3c75c1c77a6d06b412832392b969f1fe39d3e40c8844bb0755"
+    "bytes": 38026,
+    "hash": "f0657e6e8f34ca89ee3ecabef94d23a8fe9d210f74784161eba41478825ef302"
   },
   "one-line-a-day-building-a-journal": {
     "kind": "moon",
     "seed": 2574677470,
-    "bytes": 51980,
-    "hash": "f31184760b9006130fcb65a238de4eadf805b1703913550fc5c92464004d4ac1"
+    "bytes": 44302,
+    "hash": "bbe5f045e11a5cdd054a21757e9c26b16048ef89c3977785fcab312bc73543e2"
   },
   "the-disappearing-junior-engineer": {
     "kind": "moon",
     "seed": 977460481,
-    "bytes": 52468,
-    "hash": "a09cc25af8cff1b4ac70e84924821f789a2f3229ea815bc549a9bb1f2c1ad69f"
+    "bytes": 45224,
+    "hash": "88855bb11c36a0db72252a346ba263765f458913f52f19e88970911509cc3c2c"
   },
   "choosing-analytics-for-a-personal-portfolio": {
     "kind": "moon",
     "seed": 1749686772,
-    "bytes": 51590,
-    "hash": "0411208a6fd0f2ce7d9eb69b4eb72deb1a13e897a9bc64f81b30142d374a5e01"
+    "bytes": 44946,
+    "hash": "362e175fffb120a0e323240bf1255e57e7a8f928796faeb7c574a81add41bc03"
   },
   "chill-pixel": {
     "kind": "moon",
     "seed": 453452815,
-    "bytes": 54196,
-    "hash": "316aca53dd4ac092eabac73e6c5d7244b93ccdc24357c7e956b85c72efb05728"
+    "bytes": 46166,
+    "hash": "3c5471b1f0eb9c02c076f8f39711701daaf76860d3cafff794597df1686e002c"
   },
   "trip-planner": {
     "kind": "boat",
     "seed": 1635769110,
-    "bytes": 58000,
-    "hash": "770d4d19c35095f838684767ce6dccf294c4dfc98210777ff9cc62b0c4770881"
+    "bytes": 49634,
+    "hash": "03e680abd52bd3cd0fb474763902a08532e31450140b0eba233be4f6ff7d1f26"
   },
   "building-michi-a-map-first-trip-planner": {
     "kind": "boat",
     "seed": 942378778,
-    "bytes": 57632,
-    "hash": "1525b9dd75872b9c14a10a5884ec576a0406170bf6bc00c04c2e8d23b92a89a2"
+    "bytes": 49626,
+    "hash": "dca767426ce6f74dd4cc1319ea76af632f7d2ce9e9778a63b72ab10d849dd95d"
   },
   "shipping-a-local-first-memory-cli": {
     "kind": "boat",
     "seed": 2429650843,
-    "bytes": 54258,
-    "hash": "8bca1834e5664eaeded1337cd5fda55894ff349a73cc52d45ae7f7975175c135"
+    "bytes": 44846,
+    "hash": "cc50129448da94a1485f897b2740b60b47bc0465f86ad463dc4d266cdf1d4586"
   },
   "from-chained-lambdas-to-step-functions": {
     "kind": "boat",
     "seed": 1820533277,
-    "bytes": 57350,
-    "hash": "aa4cd436f7747f038de5c59e79429aa77ae38c0ecac0923f34067ce6f738cc8c"
+    "bytes": 48042,
+    "hash": "ec1612e29c86a44d96e706a656f1d199238dd3e49f979235a2bf4ae86917c2dc"
   },
   "kanban-board": {
     "kind": "lily",
     "seed": 3923777603,
-    "bytes": 56784,
-    "hash": "ab7c6af6804f75a3147a65a7a88de887386ec0c6859cb025d1010dc02dbe153d"
+    "bytes": 49186,
+    "hash": "73f9020bdf92edebc24030cd026c0f33027545867bb504ca4610fddc66878b54"
   },
   "driftboard-a-local-first-kanban-board": {
     "kind": "lily",
     "seed": 3742171074,
-    "bytes": 55824,
-    "hash": "35d8ae49b656c9a21c8ace8827de6a877375d71ccecb1e25ff58b7da075c519a"
+    "bytes": 47674,
+    "hash": "8cbbfd9e3f8e1db1c59aab2c7dfe72934dd66784ab99b1d6c17ef9dbf122a9d0"
   },
   "local-first-ai-is-personal-computing-again": {
     "kind": "lily",
     "seed": 2202241375,
-    "bytes": 54752,
-    "hash": "696206c17fb9227befa726234d07e2856806560ba436ac24e176afe87d7d440a"
+    "bytes": 55762,
+    "hash": "abe06fe4ff213a1dcd54541e3ce2dcdb4ef77489719ea078d3784adeec780967"
   },
   "what-production-agents-need": {
     "kind": "lily",
     "seed": 2458582186,
-    "bytes": 56132,
-    "hash": "270b9ecc15e30c37863ae3663d878a1ace8dab18e59d5619a02ebec2868e2f15"
+    "bytes": 49036,
+    "hash": "c2c4a758c9cfa23b757d5113f1386dc355df83d85ab175d8a3df8b7da4f0b749"
   },
   "posthog-code": {
     "kind": "lily",
     "seed": 962131966,
-    "bytes": 57618,
-    "hash": "faf108f0617924c3449f3a4ec2aad37c73e5aff683c03906f2aaa15780371172"
+    "bytes": 56878,
+    "hash": "2240b76b5df82ee59c8e0b92c747d8b2ee42862c4875c064ca7ee94a9d51bb35"
   },
   "jotdown": {
     "kind": "feather",
     "seed": 3706921323,
-    "bytes": 52098,
-    "hash": "43c7bac1bab76108004ed140996ecfb3b0033df2d773c4f0d53ab022e86f776b"
+    "bytes": 53296,
+    "hash": "b6720b3ad1d18fbfcbdba24b86b1806d3c979e51a2fa6cda67e76ffbc947d005"
   },
   "rust-blog-api": {
     "kind": "feather",
     "seed": 3230965155,
-    "bytes": 50472,
-    "hash": "7bd7fed6a58feca9e006418b9ae720c3747e1398848a799433feffc1a24ae0b8"
+    "bytes": 48684,
+    "hash": "56013fbde515b309c44937a6748b22d675fc0766c7f08871489b2bbce86c61db"
   },
   "delete-more-features": {
     "kind": "feather",
     "seed": 4210754836,
-    "bytes": 50392,
-    "hash": "bb4d862a816eefe18d521122a5c43c7a09a8901bb848bd7898279b48838e6252"
+    "bytes": 51744,
+    "hash": "9cf15c72d7d1e58e7c143ca363d5e803fbd93354e40bfecebcd843bd97708fa8"
   },
   "why-internal-tools-feel-worse": {
     "kind": "feather",
     "seed": 2692698161,
-    "bytes": 54864,
-    "hash": "ab0a74f0e013d670f5678403bf0c7e8431005717adc9d1b60f42509075aeca3f"
+    "bytes": 53482,
+    "hash": "6bd4126a725f410ab4b209e8fe6f7e86d2607c16d8517398c73c70b50c1e73c3"
   },
   "designing-interfaces-for-agentic-systems": {
     "kind": "feather",
     "seed": 98881602,
-    "bytes": 57018,
-    "hash": "5ca8688478e15aa8305a5617791d0c51a78d43ddaf5f47fa8778e04497a82d4f"
+    "bytes": 48450,
+    "hash": "3d7ab52eb6beab8f08ff1036f97044a22c51ca8a7122dc149281e848fc2c1d02"
   },
   "rag-platform": {
     "kind": "shoal",
     "seed": 606490009,
-    "bytes": 55186,
-    "hash": "3bc6f2ffb28416482470e6b0022bc134d1f1e4a795c9c0420a6d9a3496608f48"
+    "bytes": 54566,
+    "hash": "5cfc168e10d9b9e410b9b63421c588bbe9497ff05a75a0c4c569e90369f4ce7c"
   },
   "agentic-systems-basics": {
     "kind": "shoal",
     "seed": 1847519148,
-    "bytes": 54230,
-    "hash": "264dd85a776b119bf752d82be6243ad47722a3585eb75fb8be75f15790552a9c"
+    "bytes": 55220,
+    "hash": "6ca75e37d20f004590be6185918a8305dca26c3eac27511fbde65b4f18785f9d"
   },
   "hybrid-retrieval-bm25-knn-tradeoffs": {
     "kind": "shoal",
     "seed": 222730774,
-    "bytes": 59062,
-    "hash": "fd47e52b3b35b5a78cb0a2745309f581986f706df055a8e48de212773583f657"
+    "bytes": 52276,
+    "hash": "4056798ac8a0c4cd6ca10f2716a15abf08cdb3f0384caae99ad7bfaa4d5bed36"
   }
 }

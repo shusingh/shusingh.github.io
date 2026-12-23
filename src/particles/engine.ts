@@ -1,10 +1,10 @@
 import { MOTION } from './config';
-import { CanvasRenderer } from './render-2d';
-import { GLRenderer } from './render-gl';
+import { CanvasRenderer } from './symbol-renderer';
+import { sample } from './sample';
 import { mulberry32, smoothstep } from './rng';
 import { KIND, permuteForm, type FormData, type FormDef } from './types';
 
-export type FieldMode = 'webgl' | 'canvas' | 'static';
+export type FieldMode = 'canvas' | 'static';
 
 export interface FieldState {
   /** The form the caption names: it changes as the next form starts to settle, not when the old one loosens. */
@@ -22,8 +22,6 @@ export interface FieldOptions {
   onState: (s: FieldState) => void;
   /** Called every frame with the share of the current rest that has passed (0..1), or -1 during a morph. */
   onProgress?: (p: number) => void;
-  /** Testing aids: force the 2D fallback, or keep full quality even when frames are slow. */
-  forceCanvas?: boolean;
   keepQuality?: boolean;
   /** Starts on this form; used by the lab page and tests. */
   startIndex?: number;
@@ -32,8 +30,6 @@ export interface FieldOptions {
   /** Overrides how long each form rests (tests and the lab page). */
   holdSeconds?: number;
 }
-
-type Renderer = GLRenderer | CanvasRenderer;
 
 const cache = new Map<string, FormData>();
 let introPlayed = false;
@@ -48,7 +44,7 @@ function formFor(def: FormDef, n: number): FormData {
   const key = `${def.id}:${n}`;
   let fd = cache.get(key);
   if (!fd) {
-    fd = def.build(n, mulberry32(hashString(def.id) ^ n));
+    fd = sample(def, n, mulberry32(hashString(def.id) ^ n));
     cache.set(key, fd);
   }
   return fd;
@@ -65,33 +61,18 @@ const LABEL_DELAY = 1.1;
 /** A home that jumps further than this in one frame has wrapped around (silt, mist); its grain jumps too. */
 const TELEPORT2 = 0.25 * 0.25;
 
-/**
- * Whether a WebGL 2 context can be created, tested on a throwaway canvas so a browser without it goes
- * straight to the 2D renderer instead of logging three.js context errors.
- */
-function webgl2Available(): boolean {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
-  } catch {
-    return false;
-  }
-}
-
 /** A change of form in progress. */
 type Morph = { t: number; from: number; to: number; switched: boolean; spread?: number; intro?: boolean };
 
 export class GrainField {
-  private renderer: Renderer | null = null;
-  private mode: FieldMode = 'webgl';
+  private renderer: CanvasRenderer | null = null;
+  private mode: FieldMode = 'canvas';
   private n = 0;
   private dpr = 1;
   private width = 1;
   private height = 1;
   /** Quality governor: share of grains and pixel density kept after a slow start. */
   private quality = 1;
-  private dprCap = 2;
 
   // Simulation state, one entry per grain.
   private pos = new Float32Array(0);
@@ -114,7 +95,7 @@ export class GrainField {
   private cur!: FormData;
   private index = 0;
   private labelIndex = 0;
-  private time = 0;
+  private time = 0.55;
   private holdLeft = 0;
   private holdTotal = 1;
   private morph: Morph | null = null;
@@ -145,7 +126,6 @@ export class GrainField {
   readonly stats = { stepMs: 0, drawMs: 0 };
   private canvas: HTMLCanvasElement;
 
-  /** The field makes its own canvas inside `mount` (so it can swap the element if it falls back from WebGL to 2D). */
   constructor(
     private mount: HTMLElement,
     private forms: FormDef[],
@@ -155,13 +135,19 @@ export class GrainField {
     this.index = Math.min(forms.length - 1, Math.max(0, opts.startIndex ?? 0));
     this.labelIndex = this.index;
     this.measure();
-    this.createRenderer(opts.forceCanvas ? 'canvas' : 'webgl');
+    this.renderer = new CanvasRenderer(this.canvas);
+    this.mode = opts.reducedMotion ? 'static' : 'canvas';
+    this.dpr = this.currentDpr();
+    this.mount.addEventListener('symbol-options', this.refresh);
     this.setup(this.grainsFor(this.width, this.height), true);
     this.bind();
     this.kick();
     this.prebuild();
   }
 
+  refresh = () => {
+    this.draw();
+  };
   // ---------- public API ----------
 
   next() {
@@ -174,7 +160,10 @@ export class GrainField {
 
   goTo(i: number) {
     if (this.disposed || i === this.targetIndex()) return;
-    if (this.opts.reducedMotion) {
+    if (this.opts.reducedMotion || this.paused) {
+      this.morph = null;
+      this.mixValue = 0;
+      this.startHold(MOTION.holdSeconds);
       this.swapNow(i);
       return;
     }
@@ -197,6 +186,7 @@ export class GrainField {
 
   dispose() {
     this.disposed = true;
+    this.mount.removeEventListener('symbol-options', this.refresh);
     if (this.introRunning && this.time > 1.2) introPlayed = true;
     cancelAnimationFrame(this.raf);
     window.clearTimeout(this.resizeTimer);
@@ -208,7 +198,6 @@ export class GrainField {
     this.mount.removeEventListener('pointerleave', this.onPointerLeave);
     this.mount.removeEventListener('pointercancel', this.onPointerLeave);
     document.removeEventListener('visibilitychange', this.onVisibility);
-    this.renderer?.dispose();
     this.renderer = null;
     this.canvas.remove();
   }
@@ -234,54 +223,14 @@ export class GrainField {
   }
 
   private grainsFor(w: number, h: number): number {
-    // Small canvases get a little more density, so a phone-sized form still reads as solid.
-    const small = w * h < 260000 ? 1.25 : 1;
-    const canvas2d = this.mode === 'canvas';
-    const raw = w * h * MOTION.density * small * (canvas2d ? 0.22 : this.quality);
-    const capped = Math.min(canvas2d ? 9000 : MOTION.maxGrains, Math.max(canvas2d ? 4000 : MOTION.minGrains, raw));
-    return Math.round(capped / 1000) * 1000;
-  }
-
-  private grainPx(): number {
-    // Grains shrink a little on small canvases so the forms keep their fine texture, and never grow past their set size.
-    const short = Math.min(this.width, this.height);
-    return MOTION.grainPx * Math.min(1, Math.max(0.78, short / 640));
+    const length = Math.min(w, h);
+    const count = length < 198 ? 690 : length < 290 ? 1180 : length < 405 ? 1770 : 2680;
+    return Math.max(690, Math.round(this.quality * count));
   }
 
   private currentDpr() {
-    return Math.min(window.devicePixelRatio || 1, this.dprCap);
+    return Math.min(2 * this.quality, window.devicePixelRatio || 1);
   }
-
-  private createRenderer(kind: 'webgl' | 'canvas') {
-    // A canvas that has held (or tried to hold) a WebGL context cannot give a 2D one,
-    // so the 2D fallback always gets a fresh element.
-    const replaceCanvas = () => {
-      this.ro?.unobserve(this.canvas);
-      this.canvas.remove();
-      this.canvas = this.makeCanvas();
-      this.ro?.observe(this.canvas);
-    };
-    if (kind === 'webgl' && webgl2Available()) {
-      try {
-        this.renderer = new GLRenderer(this.canvas);
-        this.mode = this.opts.reducedMotion ? 'static' : 'webgl';
-        this.dprCap = 2;
-        this.dpr = this.currentDpr();
-        return;
-      } catch {
-        this.renderer = null;
-        replaceCanvas();
-      }
-    } else if (this.renderer) {
-      this.renderer.dispose();
-      replaceCanvas();
-    }
-    this.renderer = new CanvasRenderer(this.canvas);
-    this.mode = this.opts.reducedMotion ? 'static' : 'canvas';
-    this.dprCap = 1.5;
-    this.dpr = this.currentDpr();
-  }
-
   /** Allocates state for n grains and places them: settled, or as a cloud for the intro. */
   private setup(n: number, first: boolean) {
     this.n = n;
@@ -315,7 +264,7 @@ export class GrainField {
     this.mixValue = 0;
 
     const r = this.renderer!;
-    if (r instanceof GLRenderer) r.allocate(n, this.seed, this.pos, this.outAlpha);
+    r.allocate(n, this.seed);
     r.setLook(this.colorA, this.colorB, this.sizeA, this.sizeB, this.order);
     this.applySize();
 
@@ -339,12 +288,19 @@ export class GrainField {
         this.vel[i * 3 + 1] = x * 0.5;
         this.attach[i] = 0;
       }
-      this.morph = { t: MOTION.switchAt + 0.05, from: this.index, to: this.index, switched: true, spread: 1.05, intro: true };
+      this.morph = {
+        t: MOTION.switchAt + 0.05,
+        from: this.index,
+        to: this.index,
+        switched: true,
+        spread: 1.05,
+        intro: true,
+      };
       this.fadeIn = 0.2;
     } else {
       this.pos.set(this.tgt);
       // A still form (reduced motion) is drawn once, so it starts at full strength.
-      this.fadeIn = first && !this.opts.reducedMotion ? 0.35 : 1;
+      this.fadeIn = 1;
     }
     this.startHold(first ? MOTION.firstHoldSeconds : MOTION.holdSeconds);
     this.composeAlpha();
@@ -358,7 +314,7 @@ export class GrainField {
   }
 
   private applySize() {
-    this.renderer!.resize(this.width, this.height, this.dpr, this.extentNow, this.grainPx());
+    this.renderer!.resize(this.width, this.height, this.dpr, this.extentNow);
   }
 
   /** Builds the next form while the browser is idle, so a morph never stalls to build its destination. */
@@ -432,7 +388,7 @@ export class GrainField {
     this.dpr = this.currentDpr();
     if (!force && w0 === this.width && h0 === this.height && dpr0 === this.dpr) return;
     const n = this.grainsFor(this.width, this.height);
-    if (Math.abs(n - this.n) / this.n > 0.25) {
+    if (n !== this.n) {
       this.setup(n, false);
       this.prebuild();
     } else {
@@ -529,44 +485,29 @@ export class GrainField {
     // Rolling averages of the simulation and upload-plus-draw costs, for the governor and the checks in tools/.
     this.stats.stepMs = this.stats.stepMs * 0.95 + (t1 - t0) * 0.05;
     this.stats.drawMs = this.stats.drawMs * 0.95 + (t2 - t1) * 0.05;
+    // Lower the symbol count once if drawing consistently misses the frame budget.
+    if (!this.opts.keepQuality && !this.governorStep) {
+      this.frameTimes.push(t2 - t0);
+      if (this.frameTimes.length === 150) {
+        this.governorStep++;
+        const median = this.frameTimes.sort((a, b) => a - b)[75];
+        this.frameTimes.length = 0;
+        if (median > MOTION.slowFrameMs / 2) {
+          this.quality = 0.75;
+          this.dpr = this.currentDpr();
+          if (!this.morph) this.setup(this.grainsFor(this.width, this.height), false);
+          else {
+            this.applySize();
+            this.draw();
+          }
+          this.prebuild();
+        }
+      }
+    }
     this.opts.onProgress?.(this.morph ? -1 : 1 - Math.max(0, this.holdLeft) / this.holdTotal);
-    this.govern(ms, t2 - t0);
+
     this.raf = requestAnimationFrame(this.frame);
   };
-
-  /**
-   * Sheds grains, then falls back to 2D, if frames are slow. A steady 30 fps is a throttled display
-   * (low-power modes cap animation frames), not a slow device, so it only counts if the work itself is heavy.
-   */
-  private govern(interval: number, work: number) {
-    if (this.opts.keepQuality || this.governorStep >= 2) return;
-    this.frameTimes.push(interval, work);
-    if (this.frameTimes.length < 300) return;
-    const intervals = this.frameTimes.filter((_, k) => k % 2 === 0).slice(30).sort((a, b) => a - b);
-    const works = this.frameTimes.filter((_, k) => k % 2 === 1).slice(30).sort((a, b) => a - b);
-    this.frameTimes = [];
-    const median = intervals[intervals.length >> 1];
-    const spread = intervals[Math.floor(intervals.length * 0.9)] - intervals[Math.floor(intervals.length * 0.1)];
-    const throttled = median > 30.5 && median < 36 && spread < 6;
-    const heavyWork = works[works.length >> 1] > 12;
-    const slow = (median > MOTION.slowFrameMs && !throttled) || heavyWork;
-    if (!slow) {
-      this.governorStep = 2;
-      return;
-    }
-    this.governorStep++;
-    if (this.mode === 'webgl' && this.governorStep === 1) {
-      this.quality = 0.6;
-      this.dprCap = 1.25;
-      this.dpr = this.currentDpr();
-      this.setup(this.grainsFor(this.width, this.height), false);
-      this.prebuild();
-    } else if (this.mode === 'webgl') {
-      this.createRenderer('canvas');
-      this.setup(this.grainsFor(this.width, this.height), false);
-      this.prebuild();
-    }
-  }
 
   private step(dt: number) {
     const t = (this.time += dt);
@@ -611,7 +552,7 @@ export class GrainField {
 
     // Drift: a steady trickle of edge grains let go and ride the current for a while.
     if (!this.morph && this.driftPool.length) {
-      this.driftBudget += (dt * (form.driftShare ?? M.driftShare) * this.n) / ((M.driftSeconds[0] + M.driftSeconds[1]) / 2);
+      this.driftBudget += (dt * M.driftShare * this.n) / ((M.driftSeconds[0] + M.driftSeconds[1]) / 2);
       while (this.driftBudget >= 1) {
         this.driftBudget -= 1;
         const i = this.driftPool[Math.floor(this.rng() * this.driftPool.length)];
@@ -835,7 +776,7 @@ export class GrainField {
   }
 
   private draw() {
-    this.renderer?.render(this.pos, this.outAlpha, this.n, this.time, this.mixValue);
+    this.renderer?.render(this.pos, this.outAlpha, this.n, this.time, this.mixValue, this.forms[this.index].id);
   }
 
   // ---------- morph ----------
@@ -937,6 +878,10 @@ export class GrainField {
     this.renderer!.setLook(this.colorA, this.colorB, this.sizeA, this.sizeB, this.order);
     def.animate(this.cur, this.time, this.tgt, this.formAlpha);
     this.pos.set(this.tgt);
+    this.vel.fill(0);
+    this.driftT.fill(0);
+    this.tgtPrev.set(this.tgt);
+    this.buildDriftPool();
     this.attach.fill(1);
     this.composeAlpha();
     this.draw();

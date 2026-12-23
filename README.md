@@ -1,6 +1,6 @@
 # Shubham Singh
 
-Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond of grains of light, with a trefoil knot, an origami crane and a Penrose triangle in the hero. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Three.js, deployed to GitHub Pages.
+Personal portfolio for [shusingh.github.io](https://shusingh.github.io): case studies, projects and essays in the Grain design, a night pond drawn with fine symbols. The hero cycles through a trefoil knot, a nautilus and a Penrose triangle. In full screen, Erosion and Decode can be switched independently. React 19, React Router 7, Vite 6, MDX, TypeScript, CSS Modules and Canvas 2D, deployed to GitHub Pages.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Set `draft: true` to keep an entry out of the site, the search index and the fee
 ### Adding an entry
 
 1. Write the MDX file. Its route is `/<section>/<slug>`, and its headings get ids from their text, which section links and search use.
-2. Add the slug to the motif that suits it in `src/particles/motifs.js`, then run `npx tsx scripts/build-stills.ts` to render its pond still (`public/grain/<slug>.webp`, recorded in `src/particles/stills.json`). Until then the entry's miniature still animates and the still is simply not shown.
+2. Add the slug to the motif that suits it in `src/particles/motifs.js`, then run `npx tsx scripts/build-stills.ts` to render its pond still (`public/grain/<slug>.webp`, recorded in `src/particles/stills.json`). Pass `--all` to refresh all stills and the footer shoreline. Until then the entry's miniature still animates and the still is simply not shown.
 3. Optionally place it in topics, aliases or curated related links in `src/data/discovery.ts` (see Datasets).
 4. Run `npm test`: the data tests fail if any curated id, topic or section reference no longer points at real content.
 

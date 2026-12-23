@@ -17,7 +17,6 @@ interface ParticleFieldProps {
   startIndex?: number;
   skipIntro?: boolean;
   keepQuality?: boolean;
-  forceCanvas?: boolean;
   forceReduced?: boolean;
   holdSeconds?: number;
   onFormChange?: (index: number) => void;
@@ -47,7 +46,16 @@ function inspectable() {
   return import.meta.env.DEV || new URLSearchParams(window.location.search).has('inspect');
 }
 
-export function ParticleField({ forms, className, startIndex, skipIntro, keepQuality, forceCanvas, forceReduced, holdSeconds, onFormChange }: ParticleFieldProps) {
+export function ParticleField({
+  forms,
+  className,
+  startIndex,
+  skipIntro,
+  keepQuality,
+  forceReduced,
+  holdSeconds,
+  onFormChange,
+}: ParticleFieldProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<GrainField | null>(null);
   const reduced = useReducedMotion() || forceReduced === true;
@@ -63,7 +71,7 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
     if (!mount) return;
     let field: GrainField | null = null;
     let cancelled = false;
-    // The engine and three.js load after the page's words, so text never waits on the artwork.
+    // The symbol renderer loads after the page's words, so text never waits on the artwork.
     import('@/particles/engine')
       .then(({ GrainField: Field }) => {
         if (cancelled) return;
@@ -72,7 +80,6 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
           startIndex,
           skipIntro,
           keepQuality,
-          forceCanvas,
           holdSeconds,
           onState: (s) => setState(s),
         });
@@ -89,7 +96,7 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
       const w = window as unknown as { __grain?: GrainField };
       if (w.__grain === field) delete w.__grain;
     };
-  }, [forms, reduced, startIndex, skipIntro, keepQuality, forceCanvas, holdSeconds]);
+  }, [forms, reduced, startIndex, skipIntro, keepQuality, holdSeconds]);
 
   const index = state?.index ?? startIndex ?? 0;
   const form = forms[index];
@@ -103,6 +110,13 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
   }, [index, form]);
 
   const paused = state?.paused ?? false;
+  const [effects, setEffects] = useState({ erosion: true, decode: true });
+  useEffect(() => {
+    fieldRef.current?.refresh();
+  }, [effects]);
+  const toggle = (key: keyof typeof effects) => {
+    setEffects((previous) => ({ ...previous, [key]: !previous[key] }));
+  };
   const go = (dir: 'prev' | 'next') => {
     asked.current = true;
     if (dir === 'prev') fieldRef.current?.prev();
@@ -111,10 +125,32 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
 
   return (
     <div data-pond="" className={`${styles.field} ${className ?? ''}`}>
-      <div className={styles.stage} ref={mountRef} role="img" aria-label={`${S.regionLabel}: ${form.description}`} />
+      <div
+        data-erosion={effects.erosion}
+        data-decode={effects.decode}
+        className={styles.stage}
+        ref={mountRef}
+        role="img"
+        aria-label={`${S.regionLabel}: ${form.description}`}
+      />
       <div className={styles.controls}>
         <div className={styles.buttons}>
-          <button type="button" className={styles.button} onClick={() => go('prev')} aria-label={S.previous} disabled={failed}>
+          <button
+            type="button"
+            disabled={failed}
+            className="symbol-effect"
+            aria-pressed={effects.erosion}
+            onClick={() => toggle('erosion')}
+          >
+            Erosion
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => go('prev')}
+            aria-label={S.previous}
+            disabled={failed}
+          >
             <Icon name="prev" />
           </button>
           {reduced ? null : (
@@ -128,10 +164,23 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
               <Icon name={paused ? 'play' : 'pause'} />
             </button>
           )}
-          <button type="button" className={styles.button} onClick={() => go('next')} aria-label={S.next} disabled={failed}>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => go('next')}
+            aria-label={S.next}
+            disabled={failed}
+          >
             <Icon name="next" />
           </button>
-          <button type="button" className={styles.button} ref={bindScreen} data-enlarge="" aria-label={S.fullScreen} title={S.fullScreen}>
+          <button
+            type="button"
+            className={styles.button}
+            ref={bindScreen}
+            data-enlarge=""
+            aria-label={S.fullScreen}
+            title={S.fullScreen}
+          >
             <svg className={styles.icon} viewBox="0 0 20 20" width={20} height={20} aria-hidden="true">
               <path className="expand" d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12" />
               <path className="contract" d="M4 4L16 16M16 4L4 16" />
@@ -144,6 +193,15 @@ export function ParticleField({ forms, className, startIndex, skipIntro, keepQua
               <path className="sound-muted" d="M14 8L18 12M18 8L14 12" />
               <path className="sound-waves" d="M13 7Q16 10 13 13M16 4.5Q21 10 16 15.5" />
             </svg>
+          </button>
+          <button
+            type="button"
+            disabled={failed}
+            className="symbol-effect"
+            aria-pressed={effects.decode}
+            onClick={() => toggle('decode')}
+          >
+            Decode
           </button>
         </div>
         {failed ? <p role="status">{S.failed}</p> : null}

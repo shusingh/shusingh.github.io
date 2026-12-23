@@ -1,9 +1,9 @@
-import { CanvasRenderer } from "./render-2d";
+import { CanvasRenderer, thin } from "./render-2d";
 import { createWake } from "./stir";
 import { mountScene } from "./scene";
 
-// Match the 1440 by 336 shoreline plate. Foreground layers are real grains.
-function shoreline() {
+// Match the 1440 by 336 shoreline plate. Keep the symbols aligned with the banks.
+export function shoreline() {
   let seed = 4251;
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -31,7 +31,7 @@ function shoreline() {
       765 + Math.cos(a) * r,
       118 + Math.sin(a) * r,
       random() < 0.54 ? cream : gold,
-      i < 5300 ? 0.33 + 0.58 * random() : random() * 0.42 * (1 - (r - 42) / 72),
+      i < 5300 ? 0.46 + 0.58 * random() : random() * 0.24 * (1 - (r - 42) / 72),
     );
   }
   const water = alphas.length;
@@ -53,7 +53,7 @@ function shoreline() {
   for (let i = 0; i < 4400; i++) {
     const x = random() * 1440,
       y = 213 + random() * 123;
-    dot(x, y, teal, random() * 0.33, y * 0.14);
+    dot(x, y, teal, random() * 0.17, y * 0.14);
   }
   const reeds = alphas.length;
   for (const side of [-1, 1])
@@ -69,7 +69,7 @@ function shoreline() {
             root + lean * t * t + noise() * (3 - 2 * t),
             336 - height * t,
             random() < 0.2 ? gold : teal,
-            0.1 + 0.42 * random(),
+            0.07 + 0.33 * random(),
             root * 0.012,
           );
           if (i % 3 === 0 && j < 34)
@@ -89,7 +89,7 @@ function shoreline() {
       random() * 1440,
       random() * 310,
       random() < 0.3 ? cream : teal,
-      random() ** 3 * 0.6,
+      random() ** 3 * 0.21,
     );
   for (let i = 0; i < 86; i++) {
     const x = random() * 1440,
@@ -99,15 +99,29 @@ function shoreline() {
     for (let j = 0; j < 13; j++)
       dot(x + noise() * 4, y + noise() * 4, gold, random() * 0.38, p);
   }
+  const scene = thin(pos, colors, alphas, 3.7);
+  const before = limit => scene.indices.filter(i => i < limit).length;
   return {
-    pos: new Float32Array(pos),
-    colors: new Float32Array(colors),
-    alphas: new Float32Array(alphas),
-    phase: new Float32Array(phase),
-    water,
-    reeds,
-    air,
+    ...scene,
+    phase: Float32Array.from(scene.indices, i => phase[i]),
+    water: before(water),
+    reeds: before(reeds),
+    air: before(air),
   };
+}
+
+// Generated with the entry stills for visitors who prefer reduced motion.
+export function shoreStill() {
+  const {pos, colors, alphas} = shoreline();
+  const canvas = document.createElement("canvas");
+  const renderer = new CanvasRenderer(canvas, colors, true);
+  renderer.resize(1440,336,2,1.06);
+  for(let k=0;k<pos.length;k+=3){
+    pos[k]=(pos[k]-720)*2.12/336;
+    pos[k+1]=(168-pos[k+1])*2.12/336;
+  }
+  renderer.render(pos, alphas, 0);
+  return canvas.toDataURL().split(",")[1];
 }
 
 export function mountShore(root) {
@@ -117,11 +131,10 @@ export function mountShore(root) {
     img.src = canvas.dataset.banks;
     const { pos, colors, alphas, phase, water, reeds, air } = shoreline();
     const count = alphas.length;
-    const renderer = new CanvasRenderer(canvas);
+    const renderer = new CanvasRenderer(canvas, colors, true);
     const wake = createWake(canvas, count);
     const xyz = new Float32Array(pos.length),
       opacity = new Float32Array(count);
-    renderer.setLook(colors, colors, null, null, new Float32Array(count));
     let scale = 1,
       midX = 720,
       midY = 168;
@@ -131,8 +144,7 @@ export function mountShore(root) {
       midY = 336 - (0.5 * h) / cover;
       scale = (2.12 * cover) / h;
       const ratio = Math.min(2, devicePixelRatio, Math.sqrt(1600000 / (w * h)));
-      renderer.resize(w, h, ratio, 1.06, 1.16);
-      renderer.edgePx = 0;
+      renderer.resize(w, h, ratio, 1.06);
     }
     function render(t, dt) {
       for (let i = 0, k = 0; i < count; i++, k += 3) {
@@ -164,7 +176,7 @@ export function mountShore(root) {
         opacity[i] = a;
       }
       wake.step(xyz, dt);
-      renderer.render(xyz, opacity, count, t, 0);
+      renderer.render(xyz, opacity, t);
     }
     return {
       resize,
@@ -172,7 +184,6 @@ export function mountShore(root) {
       leave: wake.leave,
       dispose() {
         wake.dispose();
-        renderer.dispose();
         img.src = poster;
       },
     };

@@ -1,96 +1,108 @@
-import { MOTION } from './config';
-import type { Camera } from './render-gl';
+import { clamp, smoothstep } from './rng';
+import { glyphs, glyphIndex } from './symbols';
 
-/**
- * Lightweight fallback for when WebGL is missing or the device struggles: the same grains,
- * projected by hand and written straight into an ImageData buffer.
- */
+type Values = ArrayLike<number>;
+
+/** Thin the dense drawing into one symbol per cell, preferring the bright strokes to the haze.
+ * Keep the original order so waves, reeds and reflections can still move independently. */
+export function thin(pos: Values, colors: Values, alphas: Values, spacing: number) {
+  const cells = new Map<number, number>();
+  for (let i = 0; i < alphas.length; i++) {
+    if (alphas[i] < 0.025) continue;
+    const key = Math.floor(pos[i * 3] / spacing) + 4096 * Math.floor(pos[i * 3 + 1] / (1.3 * spacing));
+    const previous = cells.get(key);
+    if (previous === undefined || alphas[i] > alphas[previous]) cells.set(key, i);
+  }
+  const indices = [...cells.values()].sort((a, b) => a - b);
+  const select = (values: Values) =>
+    Float32Array.from(indices.flatMap((i) => [values[3 * i], values[3 * i + 1], values[3 * i + 2]]));
+  return { pos: select(pos), colors: select(colors), alphas: Float32Array.from(indices, (i) => alphas[i]), indices };
+}
+
+const tile = 24;
+/** Small scenes have flat colours. Cache a single row of symbols per colour, including the decode highlight. */
 export class CanvasRenderer {
   private ctx: CanvasRenderingContext2D;
-  private img: ImageData | null = null;
-  private w = 1;
-  private h = 1;
-  private dot = 1;
-  private edgePx = 90;
-  cam: Camera = { distance: 4, halfW: 1, halfH: 1 };
-  private colorA = new Float32Array(0);
-  private colorB = new Float32Array(0);
-  private order = new Float32Array(0);
-
-  constructor(private canvas: HTMLCanvasElement) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('2D canvas unavailable');
-    this.ctx = ctx;
-  }
-
-  setLook(colorA: Float32Array, colorB: Float32Array, _sizeA: Float32Array, _sizeB: Float32Array, order: Float32Array) {
-    this.colorA = colorA;
-    this.colorB = colorB;
-    this.order = order;
-  }
-
-  resize(w: number, h: number, dpr: number, extent: number, grainPx: number) {
-    this.w = Math.max(1, Math.round(w * dpr));
-    this.h = Math.max(1, Math.round(h * dpr));
-    this.canvas.width = this.w;
-    this.canvas.height = this.h;
-    this.img = this.ctx.createImageData(this.w, this.h);
-    this.dot = Math.max(1, Math.round(grainPx * dpr * 0.9));
-    this.edgePx = Math.min(MOTION.edgeFadePx, Math.min(w, h) * 0.2) * dpr;
-    this.aspect = w / Math.max(1, h);
-    this.setExtent(extent);
-  }
-
-  private aspect = 1;
-
-  setExtent(extent: number) {
-    const halfH = this.aspect >= 1 ? extent : extent / this.aspect;
-    this.cam = { distance: halfH / Math.tan((30 * Math.PI) / 360), halfH, halfW: halfH * this.aspect };
-  }
-
-  render(pos: Float32Array, alpha: Float32Array, n: number, _time: number, mix: number) {
-    const img = this.img;
-    if (!img) return;
-    const data = img.data;
-    data.fill(0);
-    const { distance, halfH } = this.cam;
-    const f = this.h / 2 / halfH;
-    const cx = this.w / 2;
-    const cy = this.h / 2;
-    const dot = this.dot;
-    const W = this.w;
-    const H = this.h;
-    for (let i = 0; i < n; i++) {
-      const z = pos[i * 3 + 2];
-      const persp = distance / (distance - z);
-      const sx = (cx + pos[i * 3] * f * persp) | 0;
-      const sy = (cy - pos[i * 3 + 1] * f * persp) | 0;
-      if (sx < 0 || sy < 0 || sx >= W - dot || sy >= H - dot) continue;
-      const o = this.order[i];
-      const m = Math.min(1, Math.max(0, (mix - o * 0.55) / 0.45));
-      const r = (this.colorA[i * 3] + (this.colorB[i * 3] - this.colorA[i * 3]) * m) * 255;
-      const g = (this.colorA[i * 3 + 1] + (this.colorB[i * 3 + 1] - this.colorA[i * 3 + 1]) * m) * 255;
-      const b = (this.colorA[i * 3 + 2] + (this.colorB[i * 3 + 2] - this.colorA[i * 3 + 2]) * m) * 255;
-      // Thin out toward the canvas edges, as the WebGL renderer does.
-      const e = Math.min(sx, sy, W - sx, H - sy);
-      const fade = e >= this.edgePx ? 1 : (e / this.edgePx) * (e / this.edgePx) * (3 - 2 * (e / this.edgePx));
-      const a = alpha[i] * 200 * fade;
-      for (let dy = 0; dy < dot; dy++) {
-        let p = ((sy + dy) * W + sx) * 4;
-        for (let dx = 0; dx < dot; dx++, p += 4) {
-          if (r > data[p]) data[p] = r;
-          if (g > data[p + 1]) data[p + 1] = g;
-          if (b > data[p + 2]) data[p + 2] = b;
-          data[p + 3] = data[p + 3] + a;
-        }
-      }
+  private sheet = document.createElement('canvas');
+  private rows: Uint8Array;
+  private scale = 1;
+  private size = 1;
+  private edge = 1;
+  constructor(
+    private canvas: HTMLCanvasElement,
+    colors: Values,
+    private shore = false
+  ) {
+    this.ctx = canvas.getContext('2d')!;
+    const palette = new Map<string, number>([['#fff5d9', 0]]);
+    this.rows = new Uint8Array(colors.length / 3);
+    for (let i = 0; i < this.rows.length; i++) {
+      const k = i * 3;
+      const color = 'rgb(' + [colors[k], colors[k + 1], colors[k + 2]].map((x) => Math.round(x * 255)).join(',') + ')';
+      if (!palette.has(color)) palette.set(color, palette.size);
+      this.rows[i] = palette.get(color)!;
     }
-    this.ctx.putImageData(img, 0, 0);
+    this.sheet.width = tile * glyphs.length;
+    this.sheet.height = tile * palette.size;
+    const ctx = this.sheet.getContext('2d')!;
+    ctx.font = '600 20px "M PLUS 1 Code", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const [color, row] of palette) {
+      ctx.fillStyle = color;
+      for (let g = 0; g < glyphs.length; g++) ctx.fillText(glyphs[g], (g + 0.5) * tile, (row + 0.525) * tile);
+    }
   }
-
-  sway() {}
-
-  dispose() {
-    this.img = null;
+  resize(w: number, h: number, dpr: number, extent: number) {
+    this.canvas.width = Math.max(1, Math.round(w * dpr));
+    this.canvas.height = Math.max(1, Math.round(h * dpr));
+    this.scale = Math.min(this.canvas.width, this.canvas.height) / (2 * extent);
+    this.size = this.shore ? (9 * this.scale) / 158.5 : Math.max(6 * dpr, this.scale * 0.078);
+    this.edge = this.shore ? 0 : 0.2 * Math.min(this.canvas.width, this.canvas.height);
+  }
+  render(pos: Values, alpha: Values, time: number) {
+    const { width: w, height: h } = this.canvas;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, w, h);
+    const sweep = ((time * 0.138 + 0.1) % 1) * 6 - 3;
+    for (let i = 0; i < alpha.length; i++) {
+      let a = alpha[i];
+      if (a < 0.035) continue;
+      const k = i * 3,
+        seed = (i * 0.61803399) % 1;
+      let x = pos[k],
+        y = pos[k + 1];
+      // A small fringe loosens at the windward edge. Keep the middle of small illustrations legible.
+      const loose = smoothstep(0.75, 1.45, x + 0.6 * y) * smoothstep(0.72, 1, seed);
+      if (loose > 0) {
+        const life = (time * 0.15 + seed * 37) % 1;
+        x += 0.43 * loose * life * life;
+        y += 0.19 * loose * life * life;
+        a *= 1 - loose * smoothstep(0.48, 1, life);
+      }
+      const sx = w * 0.5 + x * this.scale,
+        sy = h * 0.5 - y * this.scale;
+      const edge = Math.min(sx, sy, w - sx, h - sy);
+      if (edge < 0) continue;
+      if (edge < this.edge) a *= smoothstep(0, this.edge, edge);
+      const hit = Math.max(0, 1 - Math.abs(x - y * 0.46 - sweep) * 3.4);
+      const tick = Math.floor(time * (hit > 0.1 ? 7 : 0.2) + seed * 60);
+      const v = Math.sin(tick * 12.9898 + seed * 78.233) * 43758.5453;
+      const glyph = glyphIndex(v - Math.floor(v));
+      const size = this.size * (0.94 + hit * 0.14);
+      ctx.globalAlpha = clamp(a * (this.shore ? 1.04 : 1.18), 0, 1);
+      ctx.drawImage(
+        this.sheet,
+        glyph * tile,
+        (hit > 0.58 ? 0 : this.rows[i]) * tile,
+        tile,
+        tile,
+        sx - size / 2,
+        sy - size / 2,
+        size,
+        size
+      );
+    }
+    ctx.globalAlpha = 1;
   }
 }

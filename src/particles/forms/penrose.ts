@@ -24,7 +24,7 @@ function point(x: number, y: number, face: number) {
 
 // The projected ridges end at different points on each beam. Only the
 // inner rim is a closed triangular path. Set the light just inside it so
-// even the 2D renderer keeps the orange and cream grains distinct.
+// even the 2D renderer keeps the orange and cream symbols distinct.
 const inset = 0.0068;
 const rim = [0, 1, 2, 0].map((face) => point(0, 3 + (2 * inset) / UNIT, face));
 const lapTime = 10.6;
@@ -159,7 +159,7 @@ export const penrose: FormDef = {
   name: 'Penrose triangle',
   note: 'three beams in an impossible loop',
   description:
-    'Orange light travels clockwise along the inner edge of an impossible triangle made of cream grains.',
+    'Orange light travels clockwise along the inner edge of an impossible triangle made of cream symbols.',
   current: [0.031, 0.038],
   eddy: 0.028,
   driftShare: 0.014,

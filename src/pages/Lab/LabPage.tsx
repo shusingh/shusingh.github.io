@@ -17,7 +17,6 @@ export function LabPage() {
         startIndex={Number(params.get('form') ?? 0)}
         skipIntro={flag('skipIntro')}
         keepQuality={flag('keepQuality')}
-        forceCanvas={flag('canvas')}
         forceReduced={flag('reduced')}
         holdSeconds={params.has('hold') ? Number(params.get('hold')) : undefined}
       />

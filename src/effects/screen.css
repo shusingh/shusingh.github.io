@@ -11,13 +11,9 @@ html[data-pond-open] {
   width: 100%;
   height: 100%;
   height: 100dvh;
-  background: radial-gradient(
-    ellipse at center,
-    var(--ground-raised),
-    var(--ground-deep)
-  );
-  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, var(--ground-raised), var(--ground-deep));
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
   touch-action: none;
 }
 [data-pond][data-expanded] > :first-child {
@@ -40,4 +36,52 @@ html[data-pond-open] {
 }
 [data-expanded] [data-enlarge]:hover {
   border-color: var(--paper-2);
+}
+
+.symbol-effect {
+  display: none;
+}
+[data-expanded] .symbol-effect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: var(--paper-2);
+  font: 500 14px var(--font-text);
+  cursor: pointer;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+}
+[data-expanded] .symbol-effect::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--paper-3);
+}
+[data-expanded] .symbol-effect[aria-pressed='true'] {
+  color: var(--paper);
+}
+[data-expanded] .symbol-effect[aria-pressed='true']::before {
+  background: #f78250;
+  box-shadow: 0 0 10px #ee714759;
+}
+@media (max-width: 460px) {
+  [data-expanded] .symbol-effect {
+    font-size: 12px;
+    padding: 0 3px;
+    gap: 4px;
+  }
+  [data-expanded] .symbol-effect::before {
+    width: 6px;
+    height: 6px;
+  }
+  [data-expanded] .symbol-effect ~ button:not([data-enlarge]) {
+    width: 38px;
+  }
+  [data-expanded] .symbol-effect ~ button.symbol-effect {
+    width: auto;
+  }
 }

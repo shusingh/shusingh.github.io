@@ -118,8 +118,8 @@ export function shuffleForm(fd: FormData, rng: Rng): FormData {
 
 /** Returns a copy whose grain i is the source's grain map[i]. */
 export function permuteForm(fd: FormData, map: Uint32Array): FormData {
-  const out = allocForm(fd.n);
-  for (let i = 0; i < fd.n; i++) {
+  const out = allocForm(map.length);
+  for (let i = 0; i < map.length; i++) {
     const s = map[i];
     out.base[i * 3] = fd.base[s * 3];
     out.base[i * 3 + 1] = fd.base[s * 3 + 1];

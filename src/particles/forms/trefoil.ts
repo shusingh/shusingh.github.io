@@ -24,11 +24,11 @@ function build(n: number, r: Rng): FormData {
     const side = 0.144 * v,
       radial = side * (0.74 + 0.28 * cos(turn)),
       fold = 0.136 * (1 - v * v) * sin(turn);
-    const soft = r() < 0.085 ? 0.019 : 0.00165;
+    const soft = r() < 0.085 ? 0.002 : 0.00165;
     x += (dy / len) * radial + g() * soft;
     y -= (dx / len) * radial + g() * soft;
     z += fold + g() * soft;
-    const line = abs(v) > 0.951 || abs(v + 0.65) < 0.019 || abs(v - 0.44) < 0.018;
+    const line = abs(v) > 0.951 || abs(v + 0.65) < 0.003 || abs(v - 0.44) < 0.002;
     const k = 0.5 + 0.5 * cos(u * 3 + v * 1.75 - 0.9),
       q = smooth(0.19, 0.92, k);
     const color = line ? [1, 0.88, 0.68] : [1, 0.215 + 0.635 * q, 0.103 + 0.675 * q];

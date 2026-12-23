@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { symbolAt } from '@/particles/symbols';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
 import styles from './Header.module.css';
@@ -8,7 +9,7 @@ import styles from './Header.module.css';
 /** How far beyond the pill the grains start and end, in CSS pixels. */
 const REACH = 16;
 /** Spacing of the grains once they have settled inside the pill. */
-const SPACING = 3.4;
+const SPACING = 5.9;
 /** Paper, with the odd vermilion grain, as in the hero. */
 const COLOURS = [...Array(13).fill('#ece4d2'), '#e8643c'];
 /** When the settled grains give way to the solid fill (the CSS fill finishes at about the same moment). */
@@ -26,7 +27,7 @@ interface Grain {
   curl: number;
   delay: number;
   dur: number;
-  r: number;
+  seed: number;
   colour: string;
 }
 
@@ -69,7 +70,7 @@ function grain(x0: number, y0: number, x1: number, y1: number, phase: Phase): Gr
     curl: (Math.random() - 0.5) * 14,
     delay: Math.random() * (phase === 'gather' ? 150 : 90),
     dur: phase === 'gather' ? 340 + Math.random() * 220 : 380 + Math.random() * 260,
-    r: 0.6 + Math.random() * 0.65,
+    seed: Math.random(),
     colour: COLOURS[Math.floor(Math.random() * COLOURS.length)],
   };
 }
@@ -111,6 +112,9 @@ export function ResumeLink({ to, label, activeClassName }: { to: string; label: 
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 8px "M PLUS 1 Code", monospace';
     const now = performance.now();
     const cx = cw / 2;
     const cy = ch / 2;
@@ -158,9 +162,7 @@ export function ResumeLink({ to, label, activeClassName }: { to: string; label: 
         visible = true;
         ctx.globalAlpha = alpha;
         ctx.fillStyle = g.colour;
-        ctx.beginPath();
-        ctx.arc(x, y, g.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillText(symbolAt(g.seed, Math.floor(4 * p)), x, y);
       }
       ctx.globalAlpha = 1;
       if (visible || t < 120) s.frame = requestAnimationFrame(draw);

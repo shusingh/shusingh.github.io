@@ -1,3 +1,5 @@
+import { symbolAt } from "@/particles/symbols";
+
 const once = "grain:name";
 export function gatherName() {
   const title = document.getElementById("hero-title");
@@ -83,7 +85,7 @@ export function gatherName() {
         delay: number;
       }[] = [];
       for (let i = 0; i < data.length; i += 4)
-        if (data[i + 3] > 90 && Math.random() < 0.32) {
+        if (data[i + 3] > 90 && Math.random() < 0.029) {
           const x = ((i / 4) % (2 * w)) / 2,
             y = Math.floor(i / 4 / (2 * w)) / 2;
           points.push({
@@ -94,6 +96,9 @@ export function gatherName() {
             delay: Math.random() * 0.25 + (0.1 * x) / w,
           });
         }
+      ctx.font = '600 8px "M PLUS 1 Code", monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       title.after(layer);
       const start = performance.now();
       function draw(now: number) {
@@ -107,7 +112,7 @@ export function gatherName() {
           const { x, y, dx, dy, delay } = points[i];
           const drift = Math.min(1, Math.max(0, 1 - (t - delay) / 0.63)) ** 2;
           ctx!.fillStyle = i % 13 === 0 ? "#d9a84e" : "#ece4d2";
-          ctx!.fillRect(x + dx * drift, y + dy * drift, 1.05, 1.05);
+          ctx!.fillText(symbolAt(i, Math.floor(9 * drift)), x + dx * drift, y + dy * drift);
         }
         frame = requestAnimationFrame(draw);
       }

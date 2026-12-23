@@ -24,7 +24,7 @@ export const MOTION = {
   leash: 0.13,
 
   /** Share of grains drifting away from the form at any moment while it rests. */
-  driftShare: 0.06,
+  driftShare: 0.005,
   driftSeconds: [3, 6.5] as [number, number],
   /** How quickly a grain lets go of home, and how quickly it takes hold again (per second). */
   releaseRate: 1.6,
@@ -58,15 +58,6 @@ export const MOTION = {
     fullSpeed: 2.4,
   },
 
-  /** Grains per CSS pixel of canvas area, and the bounds on the total. */
-  density: 0.13,
-  minGrains: 9000,
-  maxGrains: 72000,
-  /** Grain size in CSS pixels at the reference canvas size. Finer grains need the higher density above to keep the forms full. */
-  grainPx: 1.45,
-  /** Width of the soft fade at every edge of the artwork, in CSS pixels. */
-  edgeFadePx: 90,
-
-  /** Quality governor: frames slower than this (and not a throttled 30 fps) shed grains, then fall back to 2D. */
+  /** Ease the load on slower devices after an initial sample of frames. */
   slowFrameMs: 27,
 };
