@@ -2,6 +2,7 @@ import { useLayoutEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Arrow } from '@/components/Arrow/Arrow';
+import { CopyEmail } from '@/components/CopyEmail/CopyEmail';
 import { EssayList, EssayRow } from '@/components/EssayList/EssayList';
 import { ParticleField } from '@/components/ParticleField/ParticleField';
 import { ProjectRow } from '@/components/ProjectRow/ProjectRow';
@@ -76,6 +77,7 @@ export function HomePage() {
             <a href={mailto} className={`text-link ${styles.contact}`}>
               {S.contact}
             </a>
+            <CopyEmail className={styles.copyEmail} />
           </div>
           <div className={styles.outcomes}>
             {outcomes.slice(0, 3).map(({ slug, metric, label }) => (

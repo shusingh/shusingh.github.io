@@ -55,6 +55,22 @@ export function PrintIcon() {
   );
 }
 
+export function CopyIcon() {
+  return (
+    <svg {...common}>
+      <path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 9V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <svg {...common}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 export function ChevronIcon() {
   return (
     <svg {...common}>

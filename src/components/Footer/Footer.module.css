@@ -88,6 +88,13 @@
   transition: color var(--t-fast) var(--ease);
 }
 
+.elsewhere li:has([data-copy-email]) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+}
+
 .elsewhere a:hover {
   color: var(--paper);
 }

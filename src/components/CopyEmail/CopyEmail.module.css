@@ -1,0 +1,82 @@
+/* A quiet action beside a way to write to Shubham, in the style of the reading tools (src/features/reading). */
+
+.wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: var(--fs-meta);
+  line-height: 1.2;
+  color: var(--paper-2);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.button > svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--paper);
+    background: var(--wash-strong);
+  }
+}
+
+.button[data-state='copied'] {
+  color: var(--kin);
+}
+
+/* The label keeps the width of its longest wording, so nothing beside it moves when it changes. */
+.label {
+  display: inline-grid;
+  text-align: left;
+}
+
+.label::after {
+  content: attr(data-widest) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.address {
+  font-size: var(--fs-small);
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+/* On touch the button keeps its drawn size and takes a 44px target around it. */
+@media (pointer: coarse) {
+  .button::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
+
+@media print {
+  .wrap {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .wrap {
+    display: none;
+  }
+}

@@ -81,7 +81,7 @@ test.describe('global search', () => {
       await expect(page.getByRole('group', { name: new RegExp(`^${group}, \\d+ results?$`) })).toBeVisible();
     }
     await expect(field(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('status')).toHaveText(/^\d+ results for “RAG”$/);
+    await expect(dialog(page).getByRole('status')).toHaveText(/^\d+ results for “RAG”$/);
     await expect(dialog(page).locator('mark').first()).toHaveText(/rag/i);
     // The first result is active as results appear; ArrowDown moves to the next.
     const firstId = await field(page).getAttribute('aria-activedescendant');

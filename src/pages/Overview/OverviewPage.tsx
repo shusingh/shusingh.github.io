@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { Arrow } from '@/components/Arrow/Arrow';
+import { CopyEmail } from '@/components/CopyEmail/CopyEmail';
 import { HOME, outcomes } from '@/content/pages/home';
 import { mailto, SITE } from '@/content/site';
 import { asset } from '@/lib/asset';
@@ -42,9 +43,12 @@ export function OverviewPage() {
           <Link className="text-link" to="/resume">
             Read online
           </Link>
-          <a className="text-link" href={mailto}>
-            {SITE.email}
-          </a>
+          <span className={styles.email}>
+            <a className="text-link" href={mailto}>
+              {SITE.email}
+            </a>
+            <CopyEmail beside />
+          </span>
           <a className="text-link" href={SITE.links.github}>
             GitHub
           </a>

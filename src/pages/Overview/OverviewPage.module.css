@@ -35,8 +35,12 @@
   align-items: center;
   min-height: 32px;
 }
-.contact a[href^='mailto'] {
+.email {
   flex-basis: 100%;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
 }
 .pdf {
   background: var(--paper);
@@ -103,7 +107,7 @@
   .contact {
     gap: 6px 16px;
   }
-  .contact a[href^='mailto'] {
+  .email {
     flex-basis: auto;
   }
 }

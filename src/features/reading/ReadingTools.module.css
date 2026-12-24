@@ -24,6 +24,23 @@
   flex: none;
 }
 
+/* The label keeps the width of its longest usual wording, so the row does not move when it changes. */
+.toolLabel {
+  display: inline-grid;
+  text-align: left;
+}
+
+.toolLabel::after {
+  content: attr(data-widest) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.tool[data-state='copied'] {
+  color: var(--kin);
+}
+
 @media (hover: hover) {
   .tool:hover {
     color: var(--paper);

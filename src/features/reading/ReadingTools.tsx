@@ -8,6 +8,7 @@ import { SITE_ORIGIN } from '@/lib/site';
 import { positionsStore, type ReadingPosition } from '@/lib/visitor';
 
 import { READING_STRINGS as S } from './constants';
+import { CopyLinkButton } from './CopyLinkButton';
 import { ChevronIcon, CloseIcon, FocusIcon, PrintIcon } from './icons';
 import { positionScrollY } from './progress';
 import styles from './ReadingTools.module.css';
@@ -17,7 +18,7 @@ import { articleBody, measureBody, readingLine, useReadingTracker } from './useR
 import { readingView, viewHref } from './view';
 
 /**
- * Reading tools under a detail page header: focus mode and printing (behind More on narrow screens) and Continue reading on a return visit, shown on the
+ * Reading tools under a detail page header: the page's link to copy, focus mode and printing (the last two behind More on narrow screens) and Continue reading on a return visit, shown on the
  * line of the way back (the `data-resume-slot` of src/components/ArticleLayout), the progress line under the
  * site header, and focus mode's Exit in the site header. Section links, Copy on code and the figure viewer
  * live in the article body (src/components/Prose).
@@ -128,6 +129,7 @@ export function ReadingTools({ id }: { id: EntryId }) {
   return (
     <>
       <span ref={anchor} hidden />
+      <CopyLinkButton pathname={pathname} view={view} />
       <div className={styles.more} data-open={more || undefined}>
         <button
           ref={moreButton}

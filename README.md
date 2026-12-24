@@ -82,7 +82,7 @@ All in `src/data/`, typed by `src/data/types.ts` and checked by `src/data/__test
 - **Work filters.** `/work` has search, domain and technology filters and order (`/work?tech=Python&sort=oldest`). Projects and Writing keep their search and filters; all list state lives in the URL, and an entry's back link returns to the filtered list and its scroll position.
 - **Profile.** `/overview` collects four work outcomes, three projects, contact details and the résumé links.
 - **Case study overviews.** Each case study offers Overview and Full case study (`/work/maverick-iq?view=overview`).
-- **Reading tools.** On every entry: a reading progress line, "Continue reading" on a later visit, a Copy button on code blocks, a link mark on each heading (`?section=<heading-id>` links land on that heading), an expandable figure viewer, focus mode, and Print or save as PDF.
+- **Reading tools.** On every entry: a reading progress line, "Continue reading" on a later visit, a Copy button on code blocks, a link mark on each heading (`?section=<heading-id>` links land on that heading), an expandable figure viewer, Copy link for the whole piece in the view being read, focus mode, and Print or save as PDF.
 - **Saved items.** Save from any entry header; `/saved` lists saved items and, if turned on, recently read entries.
 - **RSS.** `/rss.xml`, linked from Writing, the footer and the page head.
 - **Architecture walkthroughs.** "How it works" above the four case studies and five projects: a schematic of selectable parts and a step-by-step walkthrough of the normal path and any documented failure paths.

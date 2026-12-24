@@ -34,6 +34,13 @@ export const READING_STRINGS = {
     left: 'Focus mode off.',
   },
   print: 'Print or save as PDF',
+  link: {
+    copy: 'Copy link',
+    copied: 'Copied',
+    refused: 'Copy it from the address bar',
+    announceCopied: 'Link to this page copied.',
+    announceRefused: 'Copying is blocked in this browser. The link is in the address bar.',
+  },
   code: {
     copy: 'Copy',
     copyLabel: 'Copy code',

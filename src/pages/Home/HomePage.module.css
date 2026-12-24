@@ -415,6 +415,10 @@
   .contact {
     padding: 0;
   }
+  /* A phone has a mail app; the row stays on one line, and the footer keeps the button. */
+  .ctas .copyEmail {
+    display: none;
+  }
   .outcomes {
     column-gap: 8px;
   }

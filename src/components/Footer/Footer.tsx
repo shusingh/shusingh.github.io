@@ -1,4 +1,5 @@
 import { Arrow } from '@/components/Arrow/Arrow';
+import { CopyEmail } from '@/components/CopyEmail/CopyEmail';
 import { Mark } from '@/components/Mark/Mark';
 import { SceneControl } from '@/components/PondArt/PondArt';
 import { mailto, SITE } from '@/content/site';
@@ -38,6 +39,7 @@ export function Footer() {
               </li>
               <li>
                 <a href={mailto}>{SITE.email}</a>
+                <CopyEmail beside />
               </li>
               <li>
                 <a href={asset('/rss.xml')} type="application/rss+xml" title={S.rssTitle(`${SITE_ORIGIN}/rss.xml`)}>
