@@ -1,0 +1,21 @@
+import{j as e}from"./react-CczJLiP0.js";import{a as l}from"./MdxDiagrams-D8OO3Qvi.js";import{u as a}from"./index-CHRc1qsP.js";import"./useScrollRegion-DMjCVM-Y.js";import"./index-CCRr-rLn.js";const g={title:"Rust blog API",slug:"rust-blog-api",description:"A small REST API for blog posts built with Rust and Actix Web, mostly as practice in typed backend ergonomics.",kind:"personal",link:"https://github.com/shusingh/rust-blog-api",repo:"https://github.com/shusingh/rust-blog-api",tags:["Rust","Actix Web","REST APIs"],year:2026,status:"released",featured:!1,order:8};function r(s){const t={h2:"h2",li:"li",p:"p",strong:"strong",ul:"ul",...a(),...s.components},{MdxA:i,MdxImg:n}=t;return i||o("MdxA"),n||o("MdxImg"),e.jsxs(e.Fragment,{children:[e.jsx(t.h2,{id:"system-intent",children:"System intent"}),`
+`,e.jsx(t.p,{children:"This is a deliberately small REST API for blog-style resources. The project exists to practice Rust backend ergonomics: ownership-aware request handling, typed data models, explicit errors, and a clean route/service boundary."}),`
+`,e.jsx(t.p,{children:"The scope is intentionally constrained. A small API makes it easier to focus on the design pressure Rust applies to backend code."}),`
+`,e.jsx(l,{groups:[{title:"HTTP layer",items:["Actix routes","request extraction","response mapping"]},{title:"Domain layer",items:["post model","validation rules","error types"]},{title:"Storage boundary",items:["repository interface","future persistence","test doubles"]}],caption:"The useful design exercise is separating HTTP concerns from the post domain model."}),`
+`,e.jsx(t.h2,{id:"requirements",children:"Requirements"}),`
+`,e.jsxs(t.ul,{children:[`
+`,e.jsx(t.li,{children:"Expose predictable REST endpoints for post resources."}),`
+`,e.jsx(t.li,{children:"Keep request and response types explicit."}),`
+`,e.jsx(t.li,{children:"Return useful errors without panics."}),`
+`,e.jsx(t.li,{children:"Make storage replaceable without rewriting route handlers."}),`
+`,e.jsx(t.li,{children:"Keep the code small enough that the service shape is easy to inspect."}),`
+`]}),`
+`,e.jsx(t.h2,{id:"high-level-design",children:"High-level design"}),`
+`,e.jsxs("figure",{"data-wide":!0,children:[e.jsx(i,{href:"/diagrams/rust-blog-api-architecture.webp",target:"_blank",rel:"noopener",children:e.jsx(n,{src:"/diagrams/rust-blog-api-architecture.webp",width:"1120",height:"620",loading:"lazy",decoding:"async",alt:"Rust blog API architecture in Actix Web. A client request passes through the router and extractors to handlers that translate HTTP to the domain layer, which owns post types and rules and sits in front of storage; domain error types map to HTTP status and body."})}),e.jsx("figcaption",{children:"Fig. 1. The route handler should translate between HTTP and domain types, not own the business logic."})]}),`
+`,e.jsx(t.p,{children:"The API layer handles routing and extraction. Domain types describe posts and validation. Error types map cleanly into HTTP responses. Persistence is intentionally simple in the first version, but the boundary is shaped so a database can be added later."}),`
+`,e.jsx(t.h2,{id:"design-decisions",children:"Design decisions"}),`
+`,e.jsxs(t.p,{children:[e.jsx(t.strong,{children:"Keep errors explicit."})," Rust makes it cheap to model expected failure paths. That is useful for APIs because client-facing failures should be deliberate."]}),`
+`,e.jsxs(t.p,{children:[e.jsx(t.strong,{children:"Avoid framework magic."})," Actix provides the web layer, but the core resource model stays plain and easy to test."]}),`
+`,e.jsxs(t.p,{children:[e.jsx(t.strong,{children:"Design for future persistence."})," Even when the first version is small, the API should not bake storage details into every handler."]}),`
+`,e.jsx(t.h2,{id:"what-i-would-improve",children:"What I would improve"}),`
+`,e.jsx(t.p,{children:"The next step would be Postgres persistence, migrations, structured logging, and integration tests that lock down the API contract."})]})}function m(s={}){const{wrapper:t}={...a(),...s.components};return t?e.jsx(t,{...s,children:e.jsx(r,{...s})}):r(s)}function o(s,t){throw new Error("Expected component `"+s+"` to be defined: you likely forgot to import, pass, or provide it.")}export{m as default,g as frontmatter};
