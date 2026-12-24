@@ -151,11 +151,28 @@ test.describe('global search', () => {
     await expect(first).toHaveAccessibleName(/^What production agents need that demos do not/);
     await expect(first).toHaveAttribute('href', '/writing/what-production-agents-need?section=retrieval-needs-failure-behavior');
     await expect(first).toHaveAttribute('aria-selected', 'true');
-    // The projects written in Go come before the case study that only says "go" in its prose.
+    // The projects written in Go come before the case study that only says "go" in its prose, and the resume comes last.
     await field(page).fill('Go');
     await expect(first).toHaveAttribute('href', /^\/projects\//);
     await expect(dialog(page).getByRole('group').first()).toHaveAccessibleName(/^Projects, /);
-    await expect(dialog(page).getByRole('group').last()).toHaveAccessibleName(/^Case studies, /);
+    await expect(dialog(page).getByRole('group').nth(-2)).toHaveAccessibleName(/^Case studies, /);
+    await expect(dialog(page).getByRole('group').last()).toHaveAccessibleName(/^Go to, /);
+  });
+
+  test('the resume and the email address are found by the words a visitor would use', async ({ page }) => {
+    await openWithShortcut(page);
+    await field(page).fill('contact');
+    const best = dialog(page).getByRole('option').first();
+    await expect(best).toHaveAttribute('href', /^mailto:.+@/);
+    await expect(best).toHaveAttribute('aria-selected', 'true');
+    await field(page).fill('cv');
+    await expect(best).toHaveAttribute('href', '/resume');
+    await field(page).fill('resume');
+    await expect(page.getByRole('group', { name: /^Go to/ })).toBeVisible();
+    await expectAccessible(page, 'dialog[open]');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/resume$/);
+    await expect(dialog(page)).toHaveCount(0);
   });
 
   test('a query of only common words asks for a more specific word instead of listing everything', async ({ page }) => {

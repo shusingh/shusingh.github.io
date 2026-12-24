@@ -76,7 +76,7 @@ All in `src/data/`, typed by `src/data/types.ts` and checked by `src/data/__test
 
 ## Features
 
-- **Search.** The header's Search button, or Command+K (macOS) and Control+K. Searches titles, topics, technologies, aliases, summaries, headings and the full text of every entry, with typo tolerance on longer words; short terms such as Go, AI and RAG match whole words only. Results are grouped by type; a heading match opens that section. With an empty field it offers Saved, Topics, recent searches and articles to continue.
+- **Search.** The header's Search button, or Command+K (macOS) and Control+K. Searches titles, topics, technologies, aliases, summaries, headings and the full text of every entry, and finds the Resume, Profile, About and Now pages and the email address (`src/features/search/pages.ts`), with typo tolerance on longer words; short terms such as Go, AI and RAG match whole words only. Results are grouped by type; a heading match opens that section. With an empty field it offers Saved, Topics, recent searches and articles to continue.
 - **Related work.** "Continue exploring" at the end of each entry: editorial links first, then entries that share a topic or technology, plus links to the entry's topics.
 - **Topics.** `/topics` and `/topics/<slug>` (for example `/topics/retrieval-systems`), filterable by type with `?type=work|projects|writing`. The optional map at `/topics?view=map` links related entries and keeps the selected topic and entry in the URL.
 - **Work filters.** `/work` has search, domain and technology filters and order (`/work?tech=Python&sort=oldest`). Projects and Writing keep their search and filters; all list state lives in the URL, and an entry's back link returns to the filtered list and its scroll position.

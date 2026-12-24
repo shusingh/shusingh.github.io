@@ -10,6 +10,8 @@
   min-height: clamp(640px, calc(100svh - var(--header-h)), 900px);
   margin-top: calc(-1 * var(--header-h));
   padding-top: var(--header-h);
+  /* The gathering name (src/effects/name.ts) spills past the words; on a phone that would widen the whole page. */
+  overflow-x: clip;
 }
 
 .heroText {

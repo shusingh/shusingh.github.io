@@ -97,6 +97,34 @@ test('an address opened afresh starts in its own place, and a reload or Back kee
   await expect(page.locator('#tradeoffs-and-limitations')).toBeInViewport();
 });
 
+test('the name gathering on a first visit never widens the page on a phone', async ({ browser, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Phone viewports are emulated in Chromium only.');
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const seen = { gathered: false, width: 0, menu: 0 };
+      Object.assign(window, { seen });
+      const look = () => {
+        if (document.querySelector('canvas.gather')) seen.gathered = true;
+        seen.width = Math.max(seen.width, document.body ? document.documentElement.scrollWidth : 0);
+        seen.menu = Math.max(seen.menu, document.querySelector('header [aria-controls="site-menu"]')?.getBoundingClientRect().right ?? 0);
+        requestAnimationFrame(look);
+      };
+      document.addEventListener('DOMContentLoaded', look);
+    });
+    await page.goto('/');
+    const seen = () => page.evaluate(() => (window as unknown as { seen: { gathered: boolean; width: number; menu: number } }).seen);
+    await expect.poll(async () => (await seen()).gathered).toBe(true);
+    await expect(page.locator('canvas.gather')).toHaveCount(0);
+    const { width, menu } = await seen();
+    expect(width).toBe(390);
+    expect(menu).toBeLessThanOrEqual(390);
+  } finally {
+    await context.close();
+  }
+});
+
 test('large text keeps navigation and contribution tables within the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const url of ['/projects', '/topics/agentic-ai']) {

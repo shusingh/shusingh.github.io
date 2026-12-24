@@ -1,11 +1,12 @@
 /*
- * The site search engine: a small in-memory index over the published case studies, projects and essays, and
+ * The site search engine: a small in-memory index over the published case studies, projects and essays and
+ * the site's own pages, and
  * a ranked, grouped search over it. Pure: no DOM, no storage, no React. Visitor text is only ever compared as
  * plain strings; it never becomes a regular expression or markup. Snippets are returned as plain text
  * segments for the interface to render (a hit segment goes inside <mark>).
  */
 
-export type SearchKind = 'work' | 'projects' | 'writing';
+export type SearchKind = 'work' | 'projects' | 'writing' | 'pages';
 
 /** One entry as the index sees it. */
 export interface SearchSource {
@@ -14,7 +15,7 @@ export interface SearchSource {
   route: string;
   title: string;
   summary: string;
-  /** "YYYY-MM-DD" or "YYYY"; newer entries win ties. */
+  /** "YYYY-MM-DD" or "YYYY", or empty for a page; newer entries win ties. */
   date: string;
   /** Original tags or tech, entry aliases, and the labels and aliases of the entry's topics. */
   meta: string[];
@@ -250,7 +251,7 @@ const WEIGHT: Record<MatchField, number> = { title: 100, meta: 60, summary: 40, 
 const OTHER_FIELDS = 0.05;
 const BONUS = { exactTitle: 1000, titleStart: 400, titlePhrase: 300, metaEqual: 150, metaPhrase: 100, summaryPhrase: 80, headingPhrase: 60, bodyPhrase: 40 };
 const PHRASE_CLASS = 2000;
-const KIND_ORDER: SearchKind[] = ['work', 'projects', 'writing'];
+const KIND_ORDER: SearchKind[] = ['work', 'projects', 'writing', 'pages'];
 
 const bestIn = (words: Set<string>, variants: Map<string, number>): number => {
   let best = 0;
@@ -487,7 +488,7 @@ function scoreEntry(entry: IndexedEntry, words: string[], terms: string[], expan
 
 /**
  * Every entry that matches all terms of the query, best first. Ties go to case studies, then projects, then
- * essays, then the newer entry, then the id, so the order never depends on the order of the input.
+ * essays and pages, then the newer entry, then the id, so the order never depends on the order of the input.
  */
 export function search(index: SearchIndex, query: string): SearchResult[] {
   const words = queryWords(query);

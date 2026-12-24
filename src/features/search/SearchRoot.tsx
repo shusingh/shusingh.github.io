@@ -134,6 +134,11 @@ export function SearchRoot() {
 
   const go = useCallback(
     (href: string) => {
+      if (href.startsWith('mailto:')) {
+        hide(true);
+        window.location.href = href;
+        return;
+      }
       hide(false);
       const url = new URL(href, window.location.origin);
       const section = url.searchParams.get('section');

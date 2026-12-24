@@ -4,7 +4,7 @@ import type { WorkDiagramSpec } from '@/content/types';
 import styles from './FlowLine.module.css';
 
 /**
- * The one-line system sketch from an entry's frontmatter, e.g. "router → BM25 + kNN → answer".
+ * The one-line system sketch from an entry's frontmatter, e.g. "router → BM25 and/or kNN → answer".
  * Each joiner travels with the node after it, so a wrapped line never strands an arrow at a line end.
  */
 export function FlowLine({ nodes, separator = '→', separators, caption, size = 'small' }: WorkDiagramSpec & { size?: 'small' | 'large' }) {

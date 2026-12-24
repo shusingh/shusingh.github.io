@@ -215,7 +215,7 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
         >
           {expanded
             ? groups.map((g) => {
-                const label = KIND_LABEL[g.kind].many;
+                const label = g.kind === 'pages' ? S.goTo : KIND_LABEL[g.kind].many;
                 return (
                   <div
                     key={g.kind}
@@ -230,7 +230,7 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
                     {g.results.map((r) => {
                       n += 1;
                       const i = n;
-                      const entryKind = KIND_LABEL[r.kind].one;
+                      const about = [r.kind === 'pages' ? null : `${KIND_LABEL[r.kind].one} · ${r.date.slice(0, 4)}`, r.section ? S.inSection : null].filter(Boolean).join(' · ');
                       const id = optionId(i);
                       return (
                         <a
@@ -248,16 +248,10 @@ export function SearchPanel({ titleId, onNavigate, onClose }: SearchPanelProps) 
                             <Marked segments={r.titleSegments} />
                           </span>{' '}
                           <span className={styles.optionMeta}>
-                            {entryKind} · {r.date.slice(0, 4)}
-                            {r.section ? (
-                              <>
-                                {' · '}
-                                {S.inSection}
-                              </>
-                            ) : null}
+                            {about}
                             {r.via ? (
                               <>
-                                {' · '}
+                                {about ? ' · ' : null}
                                 <mark>{r.via}</mark>
                               </>
                             ) : null}

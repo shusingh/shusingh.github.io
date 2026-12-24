@@ -4,6 +4,7 @@ import { SEARCHES_CAP } from '@/lib/visitor';
 
 import { buildIndex, editDistance, fold, groupResults, queryTerms, queryWords, search, STOP_WORDS, typoBudget, type SearchSource } from '../engine';
 import { continueReading } from '../destinations';
+import { pageSources } from '../pages';
 import { withRecent } from '../recent';
 import { sourcesFromCatalog } from '../sources';
 
@@ -330,6 +331,24 @@ describe('snippets', () => {
     expect(text.length).toBeLessThan(220);
     expect(text.startsWith('… ')).toBe(true);
     expect(text.endsWith(' …')).toBe(true);
+  });
+});
+
+describe('pages', () => {
+  const site = buildIndex([...sources, ...pageSources]);
+  const first = (query: string) => search(site, query)[0]?.id;
+
+  it('lead when a visitor asks for them by name or by another word for them', () => {
+    for (const q of ['resume', 'résumé', 'resu', 'CV', 'skills', 'experience']) expect(first(q), q).toBe('pages:resume');
+    for (const q of ['contact', 'email', 'get in touch', 'hire']) expect(first(q), q).toBe('pages:email');
+    expect(first('profile')).toBe('pages:profile');
+    expect(first('about')).toBe('pages:about');
+    expect(first('Shubham Singh')).toBe('pages:about');
+    expect(first('now')).toBe('pages:now');
+  });
+
+  it('stay behind the articles for a technology the articles cover', () => {
+    for (const q of ['Go', 'Python', 'Step Functions', 'retrieval', 'RAG']) expect(first(q), q).not.toMatch(/^pages:/);
   });
 });
 

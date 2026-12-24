@@ -1,4 +1,5 @@
 import { buildIndex, type SearchIndex } from './engine';
+import { pageSources } from './pages';
 import { sourcesFromCatalog } from './sources';
 
 let index: SearchIndex | null = null;
@@ -10,7 +11,7 @@ let index: SearchIndex | null = null;
 export function siteIndex(): SearchIndex {
   if (!index) {
     const start = performance.now();
-    index = buildIndex(sourcesFromCatalog());
+    index = buildIndex([...sourcesFromCatalog(), ...pageSources]);
     performance.measure('search:index', { start, end: performance.now() });
   }
   return index;
