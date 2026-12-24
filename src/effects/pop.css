@@ -1,0 +1,22 @@
+#pops {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+}
+#pops > span {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+@media print {
+  #pops {
+    display: none;
+  }
+}

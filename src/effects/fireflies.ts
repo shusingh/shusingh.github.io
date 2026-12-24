@@ -106,7 +106,7 @@ function measure(anchor: Element): Bounds {
   };
 }
 
-function topLayerHost(): Element {
+export function topLayerHost(): Element {
   let modal: Element | null = null;
   try {
     const open = document.querySelectorAll('dialog:modal');
