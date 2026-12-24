@@ -1,3 +1,5 @@
+import { mode, type Mode } from '../lib/mode';
+import { dayColour } from './day';
 import { clamp, smoothstep } from './rng';
 import { glyphs, glyphIndex } from './symbols';
 
@@ -25,6 +27,9 @@ export class CanvasRenderer {
   private ctx: CanvasRenderingContext2D;
   private sheet = document.createElement('canvas');
   private rows: Uint8Array;
+  /** Each colour, as written for the night, and its row in the sheet. */
+  private palette = new Map<string, number>([['#fff5d9', 0]]);
+  private inked: Mode | null = null;
   private scale = 1;
   private size = 1;
   private edge = 1;
@@ -34,22 +39,25 @@ export class CanvasRenderer {
     private shore = false
   ) {
     this.ctx = canvas.getContext('2d')!;
-    const palette = new Map<string, number>([['#fff5d9', 0]]);
     this.rows = new Uint8Array(colors.length / 3);
     for (let i = 0; i < this.rows.length; i++) {
       const k = i * 3;
-      const color = 'rgb(' + [colors[k], colors[k + 1], colors[k + 2]].map((x) => Math.round(x * 255)).join(',') + ')';
-      if (!palette.has(color)) palette.set(color, palette.size);
-      this.rows[i] = palette.get(color)!;
+      const color = '#' + [colors[k], colors[k + 1], colors[k + 2]].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+      if (!this.palette.has(color)) this.palette.set(color, this.palette.size);
+      this.rows[i] = this.palette.get(color)!;
     }
+  }
+  /** Draws the sheet of symbols in the colours of the current theme. */
+  private ink(now: Mode) {
+    this.inked = now;
     this.sheet.width = tile * glyphs.length;
-    this.sheet.height = tile * palette.size;
+    this.sheet.height = tile * this.palette.size;
     const ctx = this.sheet.getContext('2d')!;
     ctx.font = '600 20px "M PLUS 1 Code", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (const [color, row] of palette) {
-      ctx.fillStyle = color;
+    for (const [color, row] of this.palette) {
+      ctx.fillStyle = now === 'light' ? dayColour(color) : color;
       for (let g = 0; g < glyphs.length; g++) ctx.fillText(glyphs[g], (g + 0.5) * tile, (row + 0.525) * tile);
     }
   }
@@ -61,6 +69,8 @@ export class CanvasRenderer {
     this.edge = this.shore ? 0 : 0.2 * Math.min(this.canvas.width, this.canvas.height);
   }
   render(pos: Values, alpha: Values, time: number) {
+    const now = mode();
+    if (now !== this.inked) this.ink(now);
     const { width: w, height: h } = this.canvas;
     const ctx = this.ctx;
     ctx.clearRect(0, 0, w, h);

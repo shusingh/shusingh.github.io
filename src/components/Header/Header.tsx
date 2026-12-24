@@ -9,6 +9,7 @@ import { activeOverlay, claimOverlay, onOverlayChange, releaseOverlay } from '@/
 import { HEADER_STRINGS as S } from './constants';
 import styles from './Header.module.css';
 import { ResumeLink } from './ResumeLink';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
   const location = useLocation();
@@ -85,6 +86,7 @@ export function Header() {
           </nav>
 
           <SearchButton />
+          <ThemeToggle />
 
           <button
             ref={button}

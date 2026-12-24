@@ -48,7 +48,7 @@
   text-decoration: none;
 }
 .pdf:hover {
-  background: #fff7e8;
+  background: var(--paper-hover);
 }
 .section {
   border-top: 1px solid var(--line-mid);

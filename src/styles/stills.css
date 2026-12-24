@@ -71,7 +71,7 @@
   position: relative;
   aspect-ratio: 1.72;
   isolation: isolate;
-  background: radial-gradient(ellipse closest-side, #20464470, transparent);
+  background: radial-gradient(ellipse closest-side, var(--mini-glow), transparent);
 }
 :is(.miniature, .panorama) canvas,
 :is(.miniature, .panorama) button {
@@ -122,7 +122,7 @@
 .panorama[data-live] button {
   right: max(var(--gutter), (100% - var(--page-max)) / 2);
   bottom: max(20px, env(safe-area-inset-bottom));
-  background: #0b2022cf;
+  background: rgb(var(--bar-rgb) / 0.8);
 }
 @media (max-width: 730px) {
   .entry-intro {

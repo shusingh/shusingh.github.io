@@ -15,7 +15,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(6, 18, 19, 0.74);
+  background: rgb(var(--scrim-rgb) / 0.74);
 }
 
 /* The page behind stays where it is while the dialog is open; a classic scrollbar leaves its gutter behind. */

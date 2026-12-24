@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { token } from '@/lib/mode';
 import { symbolAt } from '@/particles/symbols';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
@@ -11,7 +12,7 @@ const REACH = 16;
 /** Spacing of the grains once they have settled inside the pill. */
 const SPACING = 5.9;
 /** Paper, with the odd vermilion grain, as in the hero. */
-const COLOURS = [...Array(13).fill('#ece4d2'), '#e8643c'];
+const COLOURS = [...Array(13).fill('--paper'), '--shu'];
 /** When the settled grains give way to the solid fill (the CSS fill finishes at about the same moment). */
 const FADE_AT = 560;
 const FADE_FOR = 260;
@@ -149,6 +150,7 @@ export function ResumeLink({ to, label, activeClassName }: { to: string; label: 
     s.start = now;
 
     cancelAnimationFrame(s.frame);
+    const tint: Record<string, string> = { '--paper': token('--paper'), '--shu': token('--shu') };
     const draw = (time: number) => {
       const t = time - s.start;
       ctx.clearRect(0, 0, cw, ch);
@@ -161,7 +163,7 @@ export function ResumeLink({ to, label, activeClassName }: { to: string; label: 
         if (alpha < 0.02) continue;
         visible = true;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = g.colour;
+        ctx.fillStyle = tint[g.colour];
         ctx.fillText(symbolAt(g.seed, Math.floor(4 * p)), x, y);
       }
       ctx.globalAlpha = 1;

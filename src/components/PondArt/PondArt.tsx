@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { asset } from '@/lib/asset';
+import { artwork } from '@/lib/mode';
+import { useMode } from '@/lib/theme';
 import { mountMiniature } from '@/particles/miniature';
 
 /** Pause and play for a pond scene. src/particles/scene.js swaps the label and the icon. */
@@ -17,10 +19,11 @@ export function SceneControl({ label }: { label: string }) {
 
 /** The static pond still for an entry, rendered from its seeded scene by tools/grain-stills.mjs. Decorative. */
 export function PondPrint({ slug, kind = 'row' }: { slug: string; kind?: 'row' | 'detail' | 'essay' | 'contribution' }) {
+  const now = useMode();
   return (
     <img
       className={`pond-print pond-${kind}`}
-      src={asset(`/grain/${slug}.webp`)}
+      src={asset(artwork(`/grain/${slug}.webp`, now))}
       alt=""
       width={1440}
       height={560}

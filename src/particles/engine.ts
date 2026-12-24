@@ -1,3 +1,4 @@
+import { onMode } from '../lib/mode';
 import { MOTION } from './config';
 import { CanvasRenderer } from './symbol-renderer';
 import { sample } from './sample';
@@ -139,12 +140,14 @@ export class GrainField {
     this.mode = opts.reducedMotion ? 'static' : 'canvas';
     this.dpr = this.currentDpr();
     this.mount.addEventListener('symbol-options', this.refresh);
+    this.offMode = onMode(this.refresh);
     this.setup(this.grainsFor(this.width, this.height), true);
     this.bind();
     this.kick();
     this.prebuild();
   }
 
+  private offMode = () => {};
   refresh = () => {
     this.draw();
   };
@@ -187,6 +190,7 @@ export class GrainField {
   dispose() {
     this.disposed = true;
     this.mount.removeEventListener('symbol-options', this.refresh);
+    this.offMode();
     if (this.introRunning && this.time > 1.2) introPlayed = true;
     cancelAnimationFrame(this.raf);
     window.clearTimeout(this.resizeTimer);

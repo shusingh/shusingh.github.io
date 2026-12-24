@@ -205,7 +205,7 @@
 }
 
 .actionPrimary:hover {
-  background: #fff7e8;
+  background: var(--paper-hover);
 }
 
 /* The system sketch from the frontmatter, on a plain panel. */

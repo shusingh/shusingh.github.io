@@ -1,3 +1,4 @@
+import { token } from '@/lib/mode';
 import { symbolAt } from "@/particles/symbols";
 
 const once = "grain:name";
@@ -101,6 +102,7 @@ export function gatherName() {
       ctx.textBaseline = "middle";
       title.after(layer);
       const start = performance.now();
+      const ink = token("--paper"), gold = token("--kin");
       function draw(now: number) {
         const t = Math.max(0, (now - start) / 1060);
         if (done || t >= 1) return stop();
@@ -111,7 +113,7 @@ export function gatherName() {
         for (let i = 0; i < points.length; i++) {
           const { x, y, dx, dy, delay } = points[i];
           const drift = Math.min(1, Math.max(0, 1 - (t - delay) / 0.63)) ** 2;
-          ctx!.fillStyle = i % 13 === 0 ? "#d9a84e" : "#ece4d2";
+          ctx!.fillStyle = i % 13 === 0 ? gold : ink;
           ctx!.fillText(symbolAt(i, Math.floor(9 * drift)), x + dx * drift, y + dy * drift);
         }
         frame = requestAnimationFrame(draw);

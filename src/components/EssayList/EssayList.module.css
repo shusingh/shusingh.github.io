@@ -94,7 +94,7 @@
 }
 
 .note mark {
-  background: rgba(217, 168, 78, 0.22);
+  background: rgb(var(--kin-rgb) / 0.22);
   color: var(--paper);
   border-radius: 3px;
   padding: 0 2px;

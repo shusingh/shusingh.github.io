@@ -5,7 +5,7 @@
   border: 1px solid var(--line-mid);
   border-radius: 14px;
   background: var(--ground-raised);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 64px var(--shadow);
   overflow: hidden;
   animation: panel-in var(--t-mid) var(--ease-out);
 }
@@ -96,7 +96,7 @@
 }
 
 .close:hover {
-  background: rgba(236, 228, 210, 0.16);
+  background: rgb(var(--ink-rgb) / 0.16);
 }
 
 .closeHint {
@@ -196,7 +196,7 @@
 }
 
 .panel mark {
-  background: rgba(217, 168, 78, 0.22);
+  background: rgb(var(--kin-rgb) / 0.22);
   color: var(--paper);
   border-radius: 3px;
   padding: 0 2px;

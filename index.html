@@ -40,6 +40,35 @@
       })();
     </script>
     <script>
+      // The stored theme (src/lib/theme.ts), applied before the first paint. Until the code arrives, artwork parsed from
+      // the static page is pointed at its day version, as artwork() in src/lib/mode.ts does afterwards.
+      (function () {
+        function stored(kind) {
+          try {
+            return window[kind].getItem('grain:v1:theme');
+          } catch (error) {
+            return null;
+          }
+        }
+        if ((stored('localStorage') || stored('sessionStorage')) !== '"light"') return;
+        document.documentElement.setAttribute('data-mode', 'light');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#e6eee8');
+        var observer = new MutationObserver(function (records) {
+          records.forEach(function (record) {
+            record.addedNodes.forEach(function (node) {
+              if (node.nodeName !== 'IMG') return;
+              var src = node.getAttribute('src') || '';
+              var day = src.replace(/(^|\/)(?=(?:grain|diagrams)\/[^/]+$|(?:shore|banks)\.webp$)/, '$1day/');
+              if (day !== src) node.setAttribute('src', day);
+            });
+          });
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        // Module code runs just before this event, and React has the page from then on.
+        document.addEventListener('DOMContentLoaded', function () { observer.disconnect(); });
+      })();
+    </script>
+    <script>
       // Keeps typing, button presses and the search shortcut until the page is live; src/lib/early.ts applies them.
       (function () {
         var early = (window.earlyInput = { events: [], fields: {}, focus: '' });

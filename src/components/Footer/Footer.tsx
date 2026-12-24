@@ -57,7 +57,7 @@ export function Footer() {
         </div>
       </div>
       <div className="panorama" ref={mountShore}>
-        <img className="shore" src={asset('/shore.webp')} width={2880} height={672} loading="lazy" alt="" aria-hidden="true" />
+        <img className="shore" src={asset('/shore.webp')} data-poster={asset('/shore.webp')} width={2880} height={672} loading="lazy" alt="" aria-hidden="true" />
         <canvas aria-hidden="true" data-banks={asset('/banks.webp')} />
         <SceneControl label="shoreline" />
       </div>

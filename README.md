@@ -12,7 +12,7 @@ npm run preview    # serves dist/ at http://127.0.0.1:46321
 npm run lint
 npm test           # Vitest: data, catalogue and feature logic
 npm run test:e2e   # Playwright journeys in Chromium and Firefox against the preview
-npm run diagrams   # re-render public/diagrams/*.webp from diagrams/*.ts
+npm run diagrams   # re-render the diagrams in both themes from diagrams/*.ts
 npm run deploy     # publish dist/ to the gh-pages branch
 ```
 
@@ -31,7 +31,7 @@ Set `draft: true` to keep an entry out of the site, the search index and the fee
 ### Adding an entry
 
 1. Write the MDX file. Its route is `/<section>/<slug>`, and its headings get ids from their text, which section links and search use.
-2. Add the slug to the motif that suits it in `src/particles/motifs.js`, then run `npx tsx scripts/build-stills.ts` to render its pond still (`public/grain/<slug>.webp`, recorded in `src/particles/stills.json`). Pass `--all` to refresh all stills and the footer shoreline. Until then the entry's miniature still animates and the still is simply not shown.
+2. Add the slug to the motif that suits it in `src/particles/motifs.js`, then run `npx tsx scripts/build-stills.ts` to render its pond still in both themes (`public/grain/<slug>.webp`, recorded in `src/particles/stills.json`, and `public/day/grain/<slug>.webp`). Pass `--all` to refresh all stills and the footer shoreline. Until then the entry's miniature still animates and the still is simply not shown.
 3. Optionally place it in topics, aliases or curated related links in `src/data/discovery.ts` (see Datasets).
 4. Run `npm test`: the data tests fail if any curated id, topic or section reference no longer points at real content.
 
@@ -49,6 +49,10 @@ Set `draft: true` to keep an entry out of the site, the search index and the fee
 | `src/styles/` | Tokens (`tokens.css`, the one source of colour, type and spacing), the page grid and print rules (`base.css`). |
 | `scripts/` | Build steps: postbuild outputs, OG images, diagrams, stills, theme sync. |
 | `tests/e2e/` | Playwright journeys and the all-routes sweep. |
+
+### Themes
+
+The site is dark until a visitor presses the sun or moon in the header. The choice is stored as `grain:v1:theme`; an inline script in `index.html` puts it on `<html data-mode>` before the first paint, and `src/lib/theme.ts` keeps it from then on. Colours come from the two blocks in `src/styles/tokens.css`. Canvases read the mode through `src/lib/mode.ts` and redraw when it changes. Stills, diagrams and the shoreline have a light version at the same path under `public/day/`; `npm run diagrams` and `scripts/build-stills.ts` render both. `public/banks.webp` and `public/day/banks.webp` are source images. Print always uses ink on white.
 
 Vite builds the catalogue from MDX frontmatter and heading ids. Article components load by route. Search and the filterable indexes import the plain-text corpus through `src/catalog/bodyText.ts`.
 
@@ -103,6 +107,7 @@ Saved items, history and positions stay in the visitor's browser and are never s
 | `grain:v1:history-on`, `grain:v1:history` | the opt-in switch and up to 12 recently read entries | `/saved` |
 | `grain:v1:searches` | up to 6 searches whose result was opened | search panel, `/saved` |
 | `grain:v1:positions` | reading positions (section and offset) | `/saved`; finishing an article clears its own |
+| `grain:v1:theme` | the chosen theme, light or dark | browser site data |
 | `grain:v1:list-return` (session storage) | the list and scroll position an entry's back link returns to in this tab | closing the tab |
 | `grain:v1:last-list` | the last list address per section, so a later tab's back link can return to a filtered list that holds the entry (records older than 30 days are ignored) | browser site data |
 | `grain:v1:scroll` (session storage) | scroll positions per history entry, so a reload or Back returns to the same place | closing the tab |
@@ -117,7 +122,7 @@ The feed links start with `SITE_ORIGIN` in `src/lib/site.ts`. `SITE_URL=https://
 ## Tests
 
 - `npm test` runs the Vitest suites in each `__tests__/` folder: the datasets against the MDX, the catalogue and related links for all 49 entries, and each feature's pure logic (search ranking, filters, storage, timeline events, the feed, walkthrough layout).
-- `npm run test:e2e` runs every journey in Chromium and Firefox: one spec per feature, a check that each rendered heading id matches the index, and `sweep.spec.ts`, which loads every route at 320, 390, 720, 1024 and 1440 px and fails on console errors, failed requests, horizontal overflow, or serious accessibility violations (axe, at 390 and 1440 px).
+- `npm run test:e2e` runs every journey in Chromium and Firefox: one spec per feature, a check that each rendered heading id matches the index, and `sweep.spec.ts`, which loads every route at 320, 390, 720, 1024 and 1440 px and fails on console errors, failed requests, horizontal overflow, or serious accessibility violations (axe, at 390 and 1440 px). `theme.spec.ts` runs the same accessibility check on the pages in the light theme.
 
 WebKit is not part of the suite: it does not start on the Linux host the suite was written on. Safari, real phones and screen readers need checking by hand.
 

@@ -24,7 +24,7 @@
 }
 
 .viewer::backdrop {
-  background: rgba(7, 21, 23, 0.6);
+  background: rgb(var(--scrim-rgb) / 0.6);
 }
 
 :global(html[data-figure-open]) {

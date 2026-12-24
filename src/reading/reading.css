@@ -5,7 +5,7 @@
 .essay.essay {
   --text-col: 62ch;
   line-height: 1.79;
-  color: #dddacb;
+  color: var(--read-body);
   font-kerning: normal;
 }
 .essay.essay > p:first-child {
@@ -19,11 +19,11 @@
   text-wrap: pretty;
 }
 .essay mark {
-  color: #ffe3a3;
+  color: var(--read-mark);
   background: linear-gradient(
     transparent 49%,
-    #d9a84e26 49%,
-    #d9a84e26 94%,
+    var(--read-mark-bg) 49%,
+    var(--read-mark-bg) 94%,
     transparent 94%
   );
   padding-inline: 0.045em;
@@ -32,27 +32,27 @@
 }
 .essay.essay strong {
   font-weight: 650;
-  color: #fff1cf;
+  color: var(--read-strong);
 }
 .essay.essay em {
-  color: #f5d8bd;
+  color: var(--read-em);
 }
 .essay.essay a {
-  color: #aadad6;
-  text-decoration-color: #81bdb68a;
+  color: var(--read-link);
+  text-decoration-color: var(--read-link-rule);
   text-decoration-thickness: 1px;
 }
 .essay.essay a:hover {
-  color: #fff0d4;
+  color: var(--read-link-hover);
   text-decoration-color: var(--shu-text);
 }
 .essay.essay h2 {
   margin-top: 2.12em;
   line-height: 1.27;
-  color: #f3ecda;
+  color: var(--read-h2);
 }
 .essay.essay h3 {
-  color: #b8d8d5;
+  color: var(--read-h3);
 }
 .essay.essay :is(ul, ol) li::marker {
   color: var(--kin);
@@ -61,35 +61,35 @@
   font: 500 1.12em/1.65 var(--font-display);
   color: var(--paper);
   padding: 1em 1.4em;
-  background: #e4bd6410;
+  background: var(--read-quote);
 }
 .essay.essay :not(pre) > code {
-  color: #ffba96;
-  background: #ee956d12;
+  color: var(--read-code);
+  background: var(--read-code-bg);
   font-size: 0.91em;
-  border: 1px solid #ee956d20;
+  border: 1px solid var(--read-code-line);
   padding: 0.07em 0.28em;
 }
 .essay.essay pre {
-  color: #d3dfd7;
+  color: var(--code);
   line-height: 1.74;
   padding: 1.32em;
   border-radius: 8px;
 }
 .essay :is(.hljs-keyword, .hljs-literal, .hljs-meta) {
-  color: #ffa480;
+  color: var(--code-key);
 }
 .essay :is(.hljs-string, .hljs-regexp, .hljs-attr) {
-  color: #addacc;
+  color: var(--code-str);
 }
 .essay :is(.hljs-title, .hljs-number, .hljs-built_in) {
-  color: #f0c77d;
+  color: var(--code-num);
 }
 .essay :is(.hljs-type, .hljs-variable, .hljs-params) {
-  color: #bcdafa;
+  color: var(--code-var);
 }
 .essay .hljs-comment {
-  color: #91a69c;
+  color: var(--code-note);
   font-style: italic;
 }
 @media (forced-colors: active) {

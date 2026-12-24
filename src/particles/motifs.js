@@ -1,3 +1,4 @@
+import { mode } from "../lib/mode";
 import { CanvasRenderer, thin } from "./render-2d";
 
 // Motifs follow each subject, including the five upstream contributions.
@@ -282,8 +283,9 @@ export function still(kind, seed) {
   const ctx = canvas.getContext("2d");
   ctx.globalCompositeOperation = "destination-over";
   const wash = ctx.createRadialGradient(720, 246, 10, 720, 246, 760);
-  wash.addColorStop(0, "#153839");
-  wash.addColorStop(1, "#091a1c");
+  const day = mode() === "light";
+  wash.addColorStop(0, day ? "#f4f8f4" : "#153839");
+  wash.addColorStop(1, day ? "#cfe0d8" : "#091a1c");
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, 1440, 560);
   return canvas.toDataURL().split(",")[1];

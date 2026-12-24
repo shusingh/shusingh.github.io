@@ -1,3 +1,5 @@
+import { onMode } from "../lib/mode";
+
 // One clock per visible scene. Allocate the field only on first intersection.
 export function mountScene(root, create) {
   if (!root) return;
@@ -69,6 +71,8 @@ export function mountScene(root, create) {
     sync();
   });
   const ro = new ResizeObserver(resize);
+  // A paused scene is drawn again too, so it is never left in the other theme's colours.
+  const offMode = onMode(() => scene?.render(elapsed, 0));
   io.observe(root);
   ro.observe(root);
   button.addEventListener("click", toggle);
@@ -79,6 +83,7 @@ export function mountScene(root, create) {
     cancelAnimationFrame(frame);
     io.disconnect();
     ro.disconnect();
+    offMode();
     document.removeEventListener("visibilitychange", sync);
     motion.removeEventListener("change", sync);
     button.removeEventListener("click", toggle);

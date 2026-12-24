@@ -45,7 +45,7 @@
 }
 
 .button:active:not(:disabled) {
-  background: rgba(236, 228, 210, 0.14);
+  background: rgb(var(--ink-rgb) / 0.14);
 }
 
 .button:disabled {

@@ -22,9 +22,9 @@ body {
   /* A fine grain in the ground itself (see main.tsx), under a light that falls from the top of the page. */
   background:
     var(--grain-texture, none) 0 0 / 160px 160px,
-    radial-gradient(1400px 900px at 78% -6%, rgba(32, 82, 77, 0.5), transparent 68%),
-    radial-gradient(900px 700px at 8% 24%, rgba(20, 52, 52, 0.45), transparent 70%),
-    linear-gradient(180deg, #0e2728 0%, var(--ground) 32%, #0a1e20 100%);
+    radial-gradient(1400px 900px at 78% -6%, var(--sky-a), transparent 68%),
+    radial-gradient(900px 700px at 8% 24%, var(--sky-b), transparent 70%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--ground) 32%, var(--sky-foot) 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-synthesis-weight: none;
@@ -106,7 +106,7 @@ i {
 }
 
 ::selection {
-  background: rgba(232, 100, 60, 0.38);
+  background: rgb(var(--shu-rgb) / 0.38);
   color: var(--paper);
 }
 
@@ -198,7 +198,9 @@ i {
 
 /* Printed (in practice, the resume): ink on white paper. The header and footer hide themselves in their own modules. */
 @media print {
-  :root {
+  :root,
+  :root[data-mode] {
+    color-scheme: light;
     --ground: #fff;
     --ground-deep: #fff;
     --ground-raised: #fff;
@@ -283,4 +285,11 @@ i {
     font-size: 0.85em;
     color: var(--paper-3);
   }
+}
+
+/* The change of light is one moving edge, not a cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

@@ -65,7 +65,7 @@ html[data-pond-open] {
   color: var(--paper);
 }
 [data-expanded] .symbol-effect[aria-pressed='true']::before {
-  background: #f78250;
+  background: var(--shu-soft);
   box-shadow: 0 0 10px #ee714759;
 }
 @media (max-width: 460px) {

@@ -31,6 +31,46 @@
   --wash: rgba(236, 228, 210, 0.045);
   --wash-strong: rgba(236, 228, 210, 0.08);
 
+  /* Channels for washes and overlays, and the few colours that used to be literals. */
+  --ink-rgb: 236 228 210;
+  --inset-rgb: 9 26 28;
+  --bar-rgb: 10 29 31;
+  --kin-rgb: 217 168 78;
+  --shu-rgb: 232 100 60;
+  --mizu-rgb: 156 195 196;
+  --depth-rgb: 5 16 18;
+  --scrim-rgb: 6 18 19;
+  --paper-hover: #fff7e8;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --cursor: #fff0d2;
+  --cursor-rim: #fff4d8;
+  --cursor-shadow: #051416b3;
+  --sky-a: rgba(32, 82, 77, 0.5);
+  --sky-b: rgba(20, 52, 52, 0.45);
+  --sky-top: #0e2728;
+  --sky-foot: #0a1e20;
+  --mini-glow: #20464470;
+  --read-body: #dddacb;
+  --read-mark: #ffe3a3;
+  --read-mark-bg: #d9a84e26;
+  --read-strong: #fff1cf;
+  --read-em: #f5d8bd;
+  --read-link: #aadad6;
+  --read-link-rule: #81bdb68a;
+  --read-link-hover: #fff0d4;
+  --read-h2: #f3ecda;
+  --read-h3: #b8d8d5;
+  --read-quote: #e4bd6410;
+  --read-code: #ffba96;
+  --read-code-bg: #ee956d12;
+  --read-code-line: #ee956d20;
+  --code: #d3dfd7;
+  --code-key: #ffa480;
+  --code-str: #addacc;
+  --code-num: #f0c77d;
+  --code-var: #bcdafa;
+  --code-note: #91a69c;
+
   --focus: var(--shu-soft);
 
   /* Type. Zen Old Mincho for display, M PLUS 2 for reading and interface, M PLUS 1 Code for code. */
@@ -81,6 +121,68 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 160ms;
   --t-mid: 280ms;
+}
+
+/* The light theme (src/lib/theme.ts). The same pond at first light: pale celadon water, deep teal ink, deeper vermilion and ochre. */
+:root[data-mode='light'] {
+  color-scheme: light;
+  --ground: #e6eee8;
+  --ground-deep: #dde8e1;
+  --ground-raised: #f3f7f3;
+  --ground-raised-2: #fbfdfa;
+  --ground-glow: #d2e3db;
+  --paper: #113130;
+  --paper-2: #38534f;
+  --paper-3: #4c635e;
+  --paper-read: #24403d;
+  --shu: #d6481d;
+  --shu-text: #b03a14;
+  --shu-soft: #cf4a20;
+  --kin: #87590a;
+  --mizu: #28696c;
+  --line: rgb(17 49 48 / 0.13);
+  --line-mid: rgb(17 49 48 / 0.23);
+  --line-strong: rgb(17 49 48 / 0.52);
+  --wash: rgb(17 49 48 / 0.045);
+  --wash-strong: rgb(17 49 48 / 0.085);
+  --ink-rgb: 17 49 48;
+  --inset-rgb: 252 254 251;
+  --bar-rgb: 234 241 236;
+  --kin-rgb: 214 156 44;
+  --shu-rgb: 206 70 28;
+  --mizu-rgb: 78 150 150;
+  --depth-rgb: 190 212 203;
+  --scrim-rgb: 104 138 131;
+  --paper-hover: #1d4b49;
+  --shadow: rgba(17, 49, 48, 0.24);
+  --cursor: #113130;
+  --cursor-rim: #fbfdfa;
+  --cursor-shadow: #ffffffb3;
+  --sky-a: rgba(255, 255, 255, 0.85);
+  --sky-b: rgba(214, 231, 223, 0.45);
+  --sky-top: #eef4ef;
+  --sky-foot: #dde8e1;
+  --mini-glow: #c9ddd480;
+  --read-body: #233f3c;
+  --read-mark: #5a3a00;
+  --read-mark-bg: #e6b14a59;
+  --read-strong: #0c2928;
+  --read-em: #7a2f12;
+  --read-link: #14595c;
+  --read-link-rule: #14595c80;
+  --read-link-hover: #b03a14;
+  --read-h2: #113130;
+  --read-h3: #1f5c5e;
+  --read-quote: #d69c2c1c;
+  --read-code: #96340f;
+  --read-code-bg: #ce461c12;
+  --read-code-line: #ce461c2e;
+  --code: #24403d;
+  --code-key: #ad3812;
+  --code-str: #17665a;
+  --code-num: #7d5206;
+  --code-var: #1d5590;
+  --code-note: #4f655f;
 }
 
 @media (max-width: 720px) {

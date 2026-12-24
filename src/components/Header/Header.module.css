@@ -17,7 +17,7 @@
 }
 
 .scrolled {
-  background: rgba(10, 29, 31, 0.94);
+  background: rgb(var(--bar-rgb) / 0.94);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 1px 0 var(--line);
@@ -53,32 +53,9 @@
   white-space: nowrap;
 }
 
-/* On narrow phones the menu is an icon button like search beside it; its label stays for screen readers. */
 @container site-header (max-width: max(389px, 24.3125rem)) {
   .inner {
     gap: 12px;
-  }
-
-  .menuButton {
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-  }
-
-  .menuLabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@container site-header (max-width: max(339px, 21.1875rem)) {
-  .name {
-    font-size: min(1.0625rem, 5.5cqi);
   }
 }
 
@@ -228,7 +205,7 @@
   position: fixed;
   inset: var(--header-h) 0 0 0;
   z-index: 49;
-  background: rgba(10, 29, 31, 0.97);
+  background: rgb(var(--bar-rgb) / 0.97);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -299,6 +276,36 @@
   }
   .menuButton {
     display: inline-flex;
+  }
+}
+
+/* The narrowest phones: a smaller name leaves room for three controls. */
+@container site-header (max-width: max(359px, 22.4375rem)) {
+  .brand {
+    gap: 6px;
+  }
+
+  .name {
+    font-size: min(0.96875rem, 4.84cqi);
+  }
+}
+
+/* On phones the menu is an icon button like the two beside it; its label stays for screen readers. */
+@container site-header (max-width: max(520px, 32.5rem)) {
+  .menuButton {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .menuLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

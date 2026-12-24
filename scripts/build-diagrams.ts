@@ -1,4 +1,5 @@
-// Renders the diagrams in diagrams/ to WebP images in public/diagrams/, using
+// Renders the diagrams in diagrams/ to WebP images in public/diagrams/, and for
+// the light theme in public/day/diagrams/, using
 // the site's own typefaces. A diagram is either a spec module (diagrams/*.ts,
 // built with scripts/diagrams/kit.ts, default-exporting a Diagram) or a plain
 // SVG file. Run with `npm run diagrams` after editing one; the outputs are
@@ -14,12 +15,15 @@ import zlib from 'node:zlib';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 
-import type { Diagram } from './diagrams/kit';
+import { toDay, type Diagram } from './diagrams/kit';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const sourceDir = path.join(root, 'diagrams');
-const outputDir = path.join(root, 'public', 'diagrams');
+const outputs = [
+  { dir: path.join(root, 'public', 'diagrams'), recolour: (svg: string) => svg },
+  { dir: path.join(root, 'public', 'day', 'diagrams'), recolour: toDay },
+];
 const fontCacheDir = path.join(root, 'node_modules', '.cache', 'diagram-fonts');
 
 // Rendered at twice the SVG's size so text stays sharp on high-density screens.
@@ -104,7 +108,7 @@ async function loadSvg(file: string): Promise<string> {
 async function main(): Promise<void> {
   const only = process.argv.slice(2);
   const fontFiles = await prepareFonts();
-  await fs.mkdir(outputDir, { recursive: true });
+  for (const { dir } of outputs) await fs.mkdir(dir, { recursive: true });
   const sources = (await fs.readdir(sourceDir)).filter(
     (file) => /\.(svg|ts)$/.test(file) && (only.length === 0 || only.includes(file.replace(/\.(svg|ts)$/, '')))
   );
@@ -112,19 +116,21 @@ async function main(): Promise<void> {
   for (const file of sources) {
     const name = file.replace(/\.(svg|ts)$/, '');
     const svg = await loadSvg(file);
-    const resvg = new Resvg(svg, {
-      font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'M PLUS 2' },
-      fitTo: { mode: 'zoom', value: SCALE },
-    });
-    const png = resvg.render().asPng();
-    const outPath = path.join(outputDir, `${name}.webp`);
-    // Flat diagram colors compress far better losslessly than with lossy
-    // quantization, which also blurs thin lines and small text.
-    const info = await sharp(png).webp({ lossless: true, effort: 6 }).toFile(outPath);
-    console.log(
-      `[diagrams] ${file} -> ${path.relative(root, outPath)} ` +
-        `(${info.width}x${info.height}, ${(info.size / 1024).toFixed(0)} KB)`
-    );
+    for (const { dir, recolour } of outputs) {
+      const resvg = new Resvg(recolour(svg), {
+        font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'M PLUS 2' },
+        fitTo: { mode: 'zoom', value: SCALE },
+      });
+      const png = resvg.render().asPng();
+      const outPath = path.join(dir, `${name}.webp`);
+      // Flat diagram colors compress far better losslessly than with lossy
+      // quantization, which also blurs thin lines and small text.
+      const info = await sharp(png).webp({ lossless: true, effort: 6 }).toFile(outPath);
+      console.log(
+        `[diagrams] ${file} -> ${path.relative(root, outPath)} ` +
+          `(${info.width}x${info.height}, ${(info.size / 1024).toFixed(0)} KB)`
+      );
+    }
   }
 }
 

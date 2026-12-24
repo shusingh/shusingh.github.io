@@ -97,7 +97,7 @@
 }
 
 .readFull:hover {
-  background: #fff7e8;
+  background: var(--paper-hover);
 }
 
 @media (max-width: 640px) {

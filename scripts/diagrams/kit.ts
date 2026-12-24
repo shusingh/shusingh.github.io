@@ -20,6 +20,26 @@ const CARD = '#163335';
 const MUTED = '#93a69e';
 const BODY = '#b8c4ba';
 
+/**
+ * The same figure for the light theme: every colour the kit draws with, and what it becomes on a pale ground. Applied to
+ * the finished SVG, so a diagram is laid out once.
+ */
+const DAY: Record<string, string> = {
+  [INK]: '#113130',
+  [PAPER]: '#f3f7f3',
+  [CARD]: '#fdfefc',
+  [MUTED]: '#546b66',
+  [BODY]: '#38534f',
+  '#183832': '#eaf4ec',
+  '#9cc3c4': '#28696c',
+  '#8fc0a0': '#2c7350',
+  '#f2805c': '#bf4117',
+  '#d9a84e': '#946208',
+  '#ff8f7a': '#b8301c',
+};
+export const toDay = (svg: string): string =>
+  svg.replace(/#[0-9a-f]{6}\b/g, (c) => DAY[c] ?? c).replace('flood-color="#000" flood-opacity="0.30"', 'flood-color="#113130" flood-opacity="0.14"');
+
 /** A component's role, which sets its color. */
 export type Tone = 'service' | 'state' | 'compute' | 'queue' | 'external' | 'error' | 'change';
 

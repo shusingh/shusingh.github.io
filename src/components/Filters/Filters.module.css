@@ -23,7 +23,7 @@
   padding: 0 84px 0 42px;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
-  background: rgba(9, 26, 28, 0.6);
+  background: rgb(var(--inset-rgb) / 0.6);
   color: var(--paper);
   font: inherit;
   font-size: var(--fs-body);
@@ -40,14 +40,14 @@
 }
 
 .input:hover {
-  border-color: rgba(236, 228, 210, 0.6);
+  border-color: rgb(var(--ink-rgb) / 0.6);
 }
 
 .input:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-color: transparent;
-  background: rgba(9, 26, 28, 0.85);
+  background: rgb(var(--inset-rgb) / 0.85);
 }
 
 .input::-webkit-search-cancel-button {
@@ -68,7 +68,7 @@
 }
 
 .clear:hover {
-  background: rgba(236, 228, 210, 0.16);
+  background: rgb(var(--ink-rgb) / 0.16);
 }
 
 /* A group: its name in a fixed column, so every row of chips starts at the same place. */

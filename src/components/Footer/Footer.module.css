@@ -2,7 +2,7 @@
   margin-top: var(--s-10);
   padding: var(--s-8) 0 0;
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, transparent, rgba(5, 16, 18, 0.55));
+  background: linear-gradient(180deg, transparent, rgb(var(--depth-rgb) / 0.55));
 }
 
 .inner {
@@ -60,7 +60,7 @@
 }
 
 .cta:hover {
-  background: #fff7e8;
+  background: var(--paper-hover);
 }
 
 .cta:hover svg {

@@ -80,7 +80,7 @@
 }
 
 .pdf:hover {
-  background: #fff7e8;
+  background: var(--paper-hover);
 }
 
 .pdfNote {

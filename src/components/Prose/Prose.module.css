@@ -139,7 +139,7 @@
   font-size: 0.86em;
   padding: 0.12em 0.38em;
   border-radius: 5px;
-  background: rgba(236, 228, 210, 0.075);
+  background: rgb(var(--ink-rgb) / 0.075);
   color: var(--paper);
   overflow-wrap: anywhere;
 }
@@ -157,8 +157,8 @@
   background-image:
     linear-gradient(90deg, var(--ground-deep), var(--ground-deep)),
     linear-gradient(90deg, var(--ground-deep), var(--ground-deep)),
-    linear-gradient(90deg, rgba(236, 228, 210, 0.12), rgba(236, 228, 210, 0)),
-    linear-gradient(270deg, rgba(236, 228, 210, 0.12), rgba(236, 228, 210, 0));
+    linear-gradient(90deg, rgb(var(--ink-rgb) / 0.12), rgb(var(--ink-rgb) / 0)),
+    linear-gradient(270deg, rgb(var(--ink-rgb) / 0.12), rgb(var(--ink-rgb) / 0));
   background-position:
     left center,
     right center,

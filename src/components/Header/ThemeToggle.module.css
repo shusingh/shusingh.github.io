@@ -1,0 +1,96 @@
+/* On wide screens a bare icon after search; on narrow ones a circle between the search and menu buttons. */
+.button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-left: calc(var(--s-3) - var(--s-5));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper-2);
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
+}
+
+.button:hover {
+  color: var(--paper);
+  background: var(--wash-strong);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+
+.rays,
+.water {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.water {
+  opacity: 0.65;
+}
+
+/* By night the disc has a bite out of it; by day the bite moves off and the rays come out. */
+.bite,
+.rays {
+  transform-origin: 10px 8px;
+  transition:
+    transform 420ms var(--ease-out),
+    opacity 240ms var(--ease);
+}
+
+.rays {
+  opacity: 0;
+  transform: rotate(-40deg) scale(0.6);
+}
+
+:global([data-mode='light']) .rays {
+  opacity: 1;
+  transform: none;
+}
+
+:global([data-mode='light']) .bite {
+  transform: translate(8px, -7px);
+}
+
+@container site-header (max-width: max(860px, 53.75rem)) {
+  .button {
+    width: 44px;
+    height: 44px;
+    /* Sits closer to the menu button than the header's usual gap, as search does. */
+    margin: 0 calc(var(--s-3) - var(--s-5)) 0 0;
+    border: 1px solid var(--line-strong);
+    color: var(--paper);
+  }
+}
+
+/* The header's gap tightens to 12px here. */
+@container site-header (max-width: max(389px, 24.3125rem)) {
+  .button {
+    margin-right: calc(var(--s-2) - 12px);
+  }
+}
+
+/* The narrowest phones have no room for a third ring. */
+@container site-header (max-width: max(359px, 22.4375rem)) {
+  .button {
+    width: 34px;
+    margin-inline: -4px -8px;
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}

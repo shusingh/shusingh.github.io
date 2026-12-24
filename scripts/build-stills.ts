@@ -1,5 +1,6 @@
 /*
- * Renders the pond still for each entry into public/grain/<slug>.webp and records it in
+ * Renders the pond still for each entry into public/grain/<slug>.webp, and for the light theme into
+ * public/day/grain/<slug>.webp, and records the first in
  * src/particles/stills.json, which the animated miniatures read so the poster and the live scene match.
  *
  *   npx tsx scripts/build-stills.ts            render entries that have no still yet
@@ -10,7 +11,7 @@
  * headless Chromium, served by a Vite dev server on 127.0.0.1 (STILLS_PORT, default 46329).
  */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { chromium } from '@playwright/test';
@@ -51,7 +52,7 @@ if (missingMotif.length) {
   console.error(`[stills] add these slugs to a motif in src/particles/motifs.js: ${missingMotif.join(', ')}`);
   process.exit(1);
 }
-const todo = slugs.filter((slug) => all || !manifest[slug]);
+const todo = slugs.filter((slug) => all || !manifest[slug] || !existsSync(path.join(root, 'public/day/grain', `${slug}.webp`)));
 if (!todo.length) {
   console.log('[stills] every entry has a still');
   process.exit(0);
@@ -86,27 +87,36 @@ try {
       shoreStill: (await import(/* @vite-ignore */ '/src/particles/shore.js')).shoreStill,
     });
   });
-  if (all) {
+  const setMode = (mode: string) => page.evaluate((m) => void (document.documentElement.dataset.mode = m), mode);
+  for (const mode of all ? ['dark', 'light'] : []) {
+    await setMode(mode);
+    const dir = mode === 'light' ? 'public/day' : 'public';
     const layer = Buffer.from((await page.evaluate('window.shoreStill()')) as string, 'base64');
-    const shore = await sharp('public/banks.webp')
+    const shore = await sharp(`${dir}/banks.webp`)
       .composite([{ input: layer }])
       .webp({ quality: 88 })
       .toBuffer();
-    writeFileSync(path.join(root, 'public/shore.webp'), shore);
+    writeFileSync(path.join(root, dir, 'shore.webp'), shore);
   }
   for (const slug of todo) {
     const kind = kindOf.get(slug)!;
     const seed = createHash('sha256').update(slug).digest().readUInt32BE();
-    const png = Buffer.from(
-      (await page.evaluate(`window.still(${JSON.stringify(kind)}, ${seed})`)) as string,
-      'base64'
-    );
-    let quality = 88;
-    let webp: Buffer;
-    do {
-      webp = await sharp(png).webp({ quality }).toBuffer();
-      quality -= 6;
-    } while (webp.length > MAX_BYTES && quality > 10);
+    const render = async (mode: string) => {
+      await setMode(mode);
+      const png = Buffer.from(
+        (await page.evaluate(`window.still(${JSON.stringify(kind)}, ${seed})`)) as string,
+        'base64'
+      );
+      let quality = 88;
+      let webp: Buffer;
+      do {
+        webp = await sharp(png).webp({ quality }).toBuffer();
+        quality -= 6;
+      } while (webp.length > MAX_BYTES && quality > 10);
+      return webp;
+    };
+    writeFileSync(path.join(root, 'public/day/grain', `${slug}.webp`), await render('light'));
+    const webp = await render('dark');
     const hash = createHash('sha256').update(webp).digest('hex');
     if (manifest[slug] && manifest[slug].hash !== hash) changed++;
     writeFileSync(path.join(root, 'public/grain', `${slug}.webp`), webp);

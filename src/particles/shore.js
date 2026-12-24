@@ -1,3 +1,4 @@
+import { artwork, onMode } from "../lib/mode";
 import { CanvasRenderer, thin } from "./render-2d";
 import { createWake } from "./stir";
 import { mountScene } from "./scene";
@@ -125,10 +126,21 @@ export function shoreStill() {
 }
 
 export function mountShore(root) {
-  return mountScene(root, (canvas) => {
-    const img = root.querySelector("img");
-    const poster = img.getAttribute("src");
-    img.src = canvas.dataset.banks;
+  if (!root) return;
+  const img = root.querySelector("img"),
+    { poster } = img.dataset,
+    { banks } = root.querySelector("canvas").dataset;
+  // The still has its symbols painted in; behind the live scene only the banks show. Both follow the theme.
+  let live = false;
+  function plate() {
+    const src = artwork(live ? banks : poster);
+    if (img.getAttribute("src") !== src) img.src = src;
+  }
+  plate();
+  const offMode = onMode(plate);
+  const end = mountScene(root, (canvas) => {
+    live = true;
+    plate();
     const { pos, colors, alphas, phase, water, reeds, air } = shoreline();
     const count = alphas.length;
     const renderer = new CanvasRenderer(canvas, colors, true);
@@ -184,8 +196,13 @@ export function mountShore(root) {
       leave: wake.leave,
       dispose() {
         wake.dispose();
-        img.src = poster;
+        live = false;
+        plate();
       },
     };
   });
+  return () => {
+    end();
+    offMode();
+  };
 }

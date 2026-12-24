@@ -25,6 +25,8 @@ import { FigureViewerProvider } from '@/features/reading/FigureViewer';
 import { SectionHeading } from '@/features/reading/SectionLink';
 import { useArticleBody } from '@/features/reading/useArticleBody';
 import { asset, isExternal } from '@/lib/asset';
+import { artwork } from '@/lib/mode';
+import { useMode } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useScrollRegion } from '@/lib/useScrollRegion';
 import { emphasis, syntax } from '@/reading/reading';
@@ -89,7 +91,7 @@ function MdxImage(props: ImgHTMLAttributes<HTMLImageElement>) {
   const reduced = useReducedMotion();
   const framed = useContext(FramedContext);
   const [choice, setChoice] = useState<boolean | null>(null);
-  const url = asset(src);
+  const url = asset(artwork(src, useMode()));
   // A decorative image (empty alt) is not a figure to inspect, so it gets no Expand button.
   const frame = (node: ReactElement) => (framed || !alt ? node : <ImageFrame image={props}>{node}</ImageFrame>);
   if (!/\.gif$/i.test(src)) return frame(<img loading="lazy" decoding="async" {...rest} src={url} alt={alt} />);

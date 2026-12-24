@@ -14,16 +14,16 @@ layer.setAttribute('focusable', 'false');
 
 // The dot stays at the mouse coordinates. Only the two chevrons travel.
 const marks = document.createElementNS(ns, 'g');
-marks.style.filter = 'drop-shadow(0 1px 1px #051416b3)';
+marks.style.filter = 'drop-shadow(0 1px 1px var(--cursor-shadow))';
 const angles = document.createElementNS(ns, 'path');
 angles.setAttribute('fill', 'none');
-angles.setAttribute('stroke', '#fff0d2');
+angles.style.stroke = 'var(--cursor)';
 angles.setAttribute('stroke-width', '1.45');
 angles.setAttribute('stroke-linecap', 'round');
 angles.setAttribute('stroke-linejoin', 'round');
 const point = document.createElementNS(ns, 'circle');
-point.setAttribute('fill', '#ed6338');
-point.setAttribute('stroke', '#fff4d8');
+point.style.fill = 'var(--shu)';
+point.style.stroke = 'var(--cursor-rim)';
 point.setAttribute('stroke-width', '1.05');
 marks.append(angles, point);
 layer.append(marks);

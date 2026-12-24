@@ -17,11 +17,13 @@ import { openTimelineYears } from './features/timeline/openYears';
 import { keepHistoryState } from './lib/keepHistoryState';
 import { initClarity } from './lib/clarity';
 import { installGrainTexture } from './lib/grain-texture';
+import { startTheme } from './lib/theme';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root was not found.');
 
 keepHistoryState();
+startTheme();
 installGrainTexture();
 initClarity();
 

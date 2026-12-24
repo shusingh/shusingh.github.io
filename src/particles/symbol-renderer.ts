@@ -1,3 +1,4 @@
+import { mode, onMode } from '../lib/mode';
 import { glyphs, glyphIndex } from './symbols';
 import { smoothstep as sm, clamp } from './rng';
 import { SYMBOLS, type FormDef } from './types';
@@ -11,7 +12,26 @@ const cols = 12,
 const inks = document.createElement('canvas');
 inks.width = glyphs.length * tile;
 inks.height = cols * rows * tile;
+/** Night: paper warming to vermilion, brighter toward the viewer. */
+function nightInk(t: number, b: number) {
+  const bright = 0.3 + b * 0.91;
+  return [1, 0.955 - 0.645 * t, 0.835 - 0.719 * t].map((x) => min(255, Math.round(255 * x * bright)));
+}
+/** Day: teal through ochre to vermilion, darker toward the viewer and thinning into the pale ground behind. */
+const DAY_GROUND = [222, 233, 226];
+const DAY_INKS = [
+  [8, 78, 78],
+  [178, 92, 44],
+  [212, 50, 10],
+];
+function dayInk(t: number, b: number) {
+  const i = min(1, floor(t * 2)),
+    f = t * 2 - i,
+    depth = 0.5 + 0.5 * b ** 0.8;
+  return DAY_GROUND.map((g, k) => Math.round(g + (DAY_INKS[i][k] + (DAY_INKS[i + 1][k] - DAY_INKS[i][k]) * f - g) * depth));
+}
 function loadInk() {
+  const ink = mode() === 'light' ? dayInk : nightInk;
   const c = inks.getContext('2d')!;
   c.clearRect(0, 0, inks.width, inks.height);
   c.textAlign = 'center';
@@ -19,16 +39,13 @@ function loadInk() {
   c.font = '600 20px "M PLUS 1 Code", monospace';
   for (let a = 0; a < cols; a++)
     for (let b = 0; b < rows; b++) {
-      const bright = 0.3 + (b / (rows - 1)) * 0.91,
-        t = a / (cols - 1);
-      c.fillStyle =
-        'rgb(' +
-        [1, 0.955 - 0.645 * t, 0.835 - 0.719 * t].map((x) => min(255, Math.round(255 * x * bright))).join(',') +
-        ')';
+      c.fillStyle = `rgb(${ink(a / (cols - 1), b / (rows - 1)).join(',')})`;
       for (let k = 0; k < glyphs.length; k++) c.fillText(glyphs[k], (k + 0.5) * tile, (a * rows + b + 0.525) * tile);
     }
 }
 loadInk();
+// Registered before any engine's own listener, so the ink has changed by the time the hero redraws.
+onMode(loadInk);
 const faceLoaded = document.fonts.load('600 20px "M PLUS 1 Code"', '01+{').then(loadInk, () => {});
 export class CanvasRenderer {
   cam = { halfH: 1, halfW: 1, distance: 4 };
